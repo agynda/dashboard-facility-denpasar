@@ -3005,43 +3005,64 @@
       document.getElementById('updateListView').classList.add('hidden');
       document.getElementById('updateFormView').classList.remove('hidden');
 
+      const applyDetailRes = (res) => {
+        if (!res || !res.ok) {
+          ['statusQ', 'statusW', 'statusAB', 'statusAG', 'statusAO'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.innerHTML = '<span class="text-slate-400">Belum ada dokumentasi</span>';
+          });
+          return;
+        }
+        const setV = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+        setV('updP', res.p);
+        setV('updR', res.r);
+        setV('updS', res.s);
+        setV('updU', res.u);
+        setV('updZ', res.z);
+        setV('updAD', res.ad);
+        setV('updAE', res.ae);
+        setV('updAI', res.ai);
+        setV('updAJ', res.aj);
+        setV('updAL', res.al);
+        if (res.an) {
+          const up = String(res.an).toUpperCase();
+          document.getElementById('updAN').value = up === 'CLOSE' ? 'Close' : (up === 'ONPROGRES' ? 'Onprogres' : 'Open');
+        }
+        setV('updAP', res.ap);
+        setV('updAR', res.ar);
+        setV('updAS', res.as);
+
+        const setEvStatus = (id, url) => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.innerHTML = url
+            ? '<span class="text-emerald-500 font-semibold">✓ Sudah ada dokumentasi</span> · <a href="' + escHtml(url) + '" target="_blank" rel="noopener" class="text-teal-500 hover:underline font-semibold">Lihat</a>'
+            : '<span class="text-slate-400">Belum ada dokumentasi</span>';
+        };
+        setEvStatus('statusQ', res.qUrl);
+        setEvStatus('statusW', res.wUrl);
+        setEvStatus('statusAB', res.abUrl);
+        setEvStatus('statusAG', res.agUrl);
+        setEvStatus('statusAO', res.aoUrl);
+      };
+
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
-          .withSuccessHandler(res => {
-            if (!res || !res.ok) return;
-            const setV = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
-            setV('updP', res.p);
-            setV('updR', res.r);
-            setV('updS', res.s);
-            setV('updU', res.u);
-            setV('updZ', res.z);
-            setV('updAD', res.ad);
-            setV('updAE', res.ae);
-            setV('updAI', res.ai);
-            setV('updAJ', res.aj);
-            setV('updAL', res.al);
-            if (res.an) {
-              const up = String(res.an).toUpperCase();
-              document.getElementById('updAN').value = up === 'CLOSE' ? 'Close' : (up === 'ONPROGRES' ? 'Onprogres' : 'Open');
-            }
-            setV('updAP', res.ap);
-            setV('updAR', res.ar);
-            setV('updAS', res.as);
-
-            const setEvStatus = (id, url) => {
-              const el = document.getElementById(id);
-              if (!el) return;
-              el.innerHTML = url
-                ? '<span class="text-emerald-500 font-semibold">✓ Sudah ada dokumentasi</span> · <a href="' + escHtml(url) + '" target="_blank" rel="noopener" class="text-teal-500 hover:underline font-semibold">Lihat</a>'
-                : '<span class="text-slate-400">Belum ada dokumentasi</span>';
-            };
-            setEvStatus('statusQ', res.qUrl);
-            setEvStatus('statusW', res.wUrl);
-            setEvStatus('statusAB', res.abUrl);
-            setEvStatus('statusAG', res.agUrl);
-            setEvStatus('statusAO', res.aoUrl);
-          })
+          .withSuccessHandler(applyDetailRes)
           .getTindakLanjutDetail(targetSheet, updActiveRow.uraian, updActiveRow.lokasi);
+      } else {
+        fetch(GAS_URL, {
+          method: 'POST',
+          body: JSON.stringify({
+            action: 'getTindakLanjutDetail',
+            targetSheet: targetSheet,
+            uraian: updActiveRow.uraian,
+            lokasi: updActiveRow.lokasi
+          })
+        })
+        .then(r => r.json())
+        .then(applyDetailRes)
+        .catch(() => applyDetailRes(null));
       }
     }
 
