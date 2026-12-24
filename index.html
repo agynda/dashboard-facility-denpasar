@@ -1470,6 +1470,7 @@
     let liveRows = [];
     const SB_URL = 'https://mbsxwslkdfomklfutesw.supabase.co';
     const SB_KEY = 'sb_publishable_UJt2PzqDMfDKpzKKQKmlWg_0H1clxSC'; // Ganti dengan Publishable key lengkap Anda
+    const GAS_URL = 'ISI_URL_WEBAPP_EXEC_ANDA';
 
     const fmtPct = (num, den) => (den > 0 ? ((num / den) * 100).toFixed(1) : '0.0').replace('.', ',') + '%';
     const pctNum = (num, den) => (den > 0 ? parseFloat(((num / den) * 100).toFixed(1)) : 0);
@@ -3188,11 +3189,30 @@
             showCustomNotice('Error: ' + err.message);
           })
           .saveTindakLanjutUpdate(payload);
-      } else {
-        btn.disabled = false;
-        btn.innerText = 'Simpan ke Google Sheets';
-        showCustomNotice('Mode lokal: Deploy ke Google Apps Script untuk menyimpan langsung ke Google Sheets.');
-      }
+    } else {
+     fetch(GAS_URL, {
+       method: 'POST',
+       body: JSON.stringify({ action: 'saveTindakLanjutUpdate', payload: payload })
+     })
+     .then(r => r.json())
+     .then(res => {
+       btn.disabled = false;
+       btn.innerText = 'Simpan ke Google Sheets';
+       if (res && res.ok) {
+         showCustomNotice('Berhasil disimpan ke ' + res.sheet + ' (Baris ' + res.row + ').', true);
+         kembaliKeUpdateList();
+         loadLiveMetrics();
+         setTimeout(renderUpdateList, 1200);
+       } else {
+         showCustomNotice('Gagal menyimpan: ' + (res && res.error ? res.error : 'Unknown error'));
+       }
+     })
+     .catch(err => {
+       btn.disabled = false;
+       btn.innerText = 'Simpan ke Google Sheets';
+       showCustomNotice('Error koneksi: ' + err.message);
+     });
+   }
     }
 
     const IN_SPESIFIK_MAP = {
