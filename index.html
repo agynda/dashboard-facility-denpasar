@@ -2526,8 +2526,21 @@
               const vk = String(d.vendor || '').toUpperCase().includes('TETRA') || String(d.lokasi || '').toUpperCase().includes('DOMESTIK') ? 'T' : 'N';
               const katStr = String(d.kategori_sls || '').toUpperCase();
               const kat = katStr.includes('A') ? 'A' : (katStr.includes('C') ? 'C' : 'B');
-              return [ym, mapSrc(d.sumber), mapLoc(d.lokasi), vk, st, st !== 'C' ? 1 : 0, lg, kat, 'P', -1, -1, 1, -1, -1, 0, d.uraian || '-', tgl, d.uraian || '-', d.lokasi_spesifik || d.lokasi || '-', d.foto_before || '', d.foto_progres || '', d.foto_after || '', String(d.id || ''), d.penyebab_kebocoran || '', d.tindak_lanjut_kebocoran || ''];
-            });
+              const m = d.metrics || {};
+              return [
+                ym, mapSrc(d.sumber), mapLoc(d.lokasi), vk, st,
+                m.ov !== undefined ? m.ov : (st !== 'C' ? 1 : 0),
+                lg, kat, m.sh || 'P',
+                m.rOk !== undefined ? m.rOk : -1,
+                m.mOk !== undefined ? m.mOk : -1,
+                m.sOk !== undefined ? m.sOk : 1,
+                m.dResp !== undefined ? m.dResp : -1,
+                m.dSel !== undefined ? m.dSel : -1,
+                m.umur || 0,
+                d.uraian || '-', tgl, d.uraian || '-', d.lokasi_spesifik || d.lokasi || '-',
+                d.foto_before || '', d.foto_progres || '', d.foto_after || '',
+                String(d.id || ''), d.penyebab_kebocoran || '', d.tindak_lanjut_kebocoran || ''
+              ];
             if (syncText) syncText.innerText = 'Supabase Synced (' + liveRows.length + ')';
             if (btn) btn.innerHTML = '<span>Tersinkron</span>';
             setTimeout(resetBtnHtml, 1500);
