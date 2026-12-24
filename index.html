@@ -3372,44 +3372,28 @@
         showCustomNotice('Error: ' + (err && err.message ? err.message : err));
       })
       .submitTemuanBaru(payload);
-  } else {
-    fetch(SB_URL + '/rest/v1/temuan', {
+   } else {
+    fetch(GAS_URL, {
       method: 'POST',
-      headers: {
-        apikey: SB_KEY,
-        Authorization: 'Bearer ' + SB_KEY,
-        'Content-Type': 'application/json',
-        Prefer: 'return=minimal'
-      },
-      body: JSON.stringify({
-        tanggal_temuan: payload.tanggal ? new Date(payload.tanggal).toISOString() : new Date().toISOString(),
-        uraian: payload.uraian,
-        sumber: payload.sumber,
-        lokasi: payload.lokasi,
-        lokasi_spesifik: payload.lokSpesifik,
-        lingkup: payload.lingkup,
-        spesifik: payload.spesifik,
-        kategori_sls: payload.sls,
-        status: 'OPEN',
-        penyebab_kebocoran: payload.penyebabKebocoran || '',
-        tindak_lanjut_kebocoran: payload.tindakLanjutKebocoran || ''
-      })
+      body: JSON.stringify({ action: 'submitTemuanBaru', payload: payload })
     })
-    .then(r => {
+    .then(r => r.json())
+    .then(res => {
       resetBtn();
-      if (r.ok) {
+      if (res && res.ok) {
         document.getElementById('inputTemuanForm').reset();
         updateInputSpesifik();
+        updateInFotoLabel();
         initInputTemuanDate();
-        showCustomNotice('Laporan temuan berhasil disimpan ke Supabase!', true);
+        showCustomNotice('Berhasil dikirim ke Google Sheets & Supabase (baris ' + res.row + ').', true);
         loadLiveMetrics();
       } else {
-        showCustomNotice('Gagal menyimpan ke Supabase (HTTP ' + r.status + ')');
+        showCustomNotice('Gagal mengirim: ' + (res && res.error ? res.error : 'Unknown error'));
       }
     })
     .catch(err => {
       resetBtn();
-      showCustomNotice('Error Supabase: ' + err.message);
+      showCustomNotice('Error koneksi: ' + err.message);
     });
   }
     }
