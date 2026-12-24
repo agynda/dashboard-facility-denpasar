@@ -2474,15 +2474,49 @@
             setTimeout(resetBtnHtml, 2000);
           })
           .getDashboardLiveMetrics();
-      } else {
-        fetch(SB_URL + '/rest/v1/temuan?select=*&order=id.desc&limit=5000', {
-          headers: { apikey: SB_KEY, Authorization: 'Bearer ' + SB_KEY }
-        })
-        .then(r => r.json())
-        .then(data => {
-          if (Array.isArray(data)) {
+        } else {
+        (async function fetchAllSupabase() {
+          try {
+            let allData = [];
+            let from = 0;
+            const step = 1000;
+            while (true) {
+              const res = await fetch(SB_URL + '/rest/v1/temuan?select=*&order=id.desc', {
+                headers: {
+                  apikey: SB_KEY,
+                  Authorization: 'Bearer ' + SB_KEY,
+                  Range: from + '-' + (from + step - 1)
+                }
+              });
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              const chunk = await res.json();
+              if (!Array.isArray(chunk) || chunk.length === 0) break;
+              allData = allData.concat(chunk);
+              if (chunk.length < step) break;
+              from += step;
+            }
+
+            const mapSrc = (raw) => {
+              const s = String(raw || '').toUpperCase();
+              if (s.includes('DX')) return 'DX';
+              if (s.includes('OSEH')) return 'OSEH';
+              if (s.includes('USER') || s.includes('TENANT')) return 'USER';
+              return 'FACILITY';
+            };
+            const mapLoc = (raw) => {
+              const l = String(raw || '').toUpperCase();
+              if (l.includes('KARGO') && l.includes('INTERNASIONAL')) return 'KARGO_INTERNASIONAL';
+              if (l.includes('KARGO') && l.includes('DOMESTIK')) return 'KARGO_DOMESTIK';
+              if (l.includes('INTERNASIONAL')) return 'TERMINAL_INTERNASIONAL';
+              if (l.includes('DOMESTIK')) return 'TERMINAL_DOMESTIK';
+              if (l.includes('PROMENADE')) return 'PROMENADE';
+              if (l.includes('GAT')) return 'GAT';
+              if (l.includes('EMPU')) return 'GEDUNG_EMPU';
+              return 'OTHER';
+            };
+
             const mSet = new Set();
-            liveRows = data.map(d => {
+            liveRows = allData.map(d => {
               const dt = d.tanggal_temuan ? new Date(d.tanggal_temuan) : null;
               const ym = dt && !isNaN(dt) ? dt.toISOString().slice(0, 7) : '';
               if (ym) mSet.add(ym);
@@ -2490,19 +2524,20 @@
               const lg = String(d.lingkup || '').toUpperCase().includes('TOILET') ? 'T' : (String(d.lingkup || '').toUpperCase().includes('KEBOCOR') ? 'K' : 'S');
               const st = String(d.status || '').toUpperCase() === 'CLOSE' ? 'C' : (String(d.status || '').toUpperCase().includes('PROGRES') ? 'P' : 'O');
               const vk = String(d.vendor || '').toUpperCase().includes('TETRA') || String(d.lokasi || '').toUpperCase().includes('DOMESTIK') ? 'T' : 'N';
-              return [ym, 'FACILITY', 'OTHER', vk, st, st !== 'C' ? 1 : 0, lg, 'B', 'P', -1, -1, 1, -1, -1, 0, d.uraian || '-', tgl, d.uraian || '-', d.lokasi_spesifik || d.lokasi || '-', d.foto_before || '', d.foto_progres || '', d.foto_after || '', String(d.id || ''), d.penyebab_kebocoran || '', d.tindak_lanjut_kebocoran || ''];
+              const katStr = String(d.kategori_sls || '').toUpperCase();
+              const kat = katStr.includes('A') ? 'A' : (katStr.includes('C') ? 'C' : 'B');
+              return [ym, mapSrc(d.sumber), mapLoc(d.lokasi), vk, st, st !== 'C' ? 1 : 0, lg, kat, 'P', -1, -1, 1, -1, -1, 0, d.uraian || '-', tgl, d.uraian || '-', d.lokasi_spesifik || d.lokasi || '-', d.foto_before || '', d.foto_progres || '', d.foto_after || '', String(d.id || ''), d.penyebab_kebocoran || '', d.tindak_lanjut_kebocoran || ''];
             });
-            if (syncText) syncText.innerText = 'Supabase Synced';
+            if (syncText) syncText.innerText = 'Supabase Synced (' + liveRows.length + ')';
             if (btn) btn.innerHTML = '<span>Tersinkron</span>';
+            setTimeout(resetBtnHtml, 1500);
+            applyFilters();
+          } catch (e) {
+            seedPreviewDataIfEmpty();
+            setTimeout(resetBtnHtml, 1500);
+            applyFilters();
           }
-          setTimeout(resetBtnHtml, 1500);
-          applyFilters();
-        })
-        .catch(() => {
-          seedPreviewDataIfEmpty();
-          setTimeout(resetBtnHtml, 1500);
-          applyFilters();
-        });
+        })();
       }
     }
 
