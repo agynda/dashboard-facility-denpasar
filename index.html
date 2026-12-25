@@ -132,6 +132,12 @@
       #dailyPrintArea table, #dailyPrintArea th, #dailyPrintArea td { border: 1px solid #000000 !important; border-collapse: collapse !important; color: #000000 !important; }
       @page { size: A4 portrait; margin: 8mm; }
     }
+      @media print {
+      body.print-evaluasi > *:not(#evaluasiPrintArea) { display: none !important; }
+      body.print-evaluasi #evaluasiPrintArea { display: block !important; background: #ffffff !important; color: #0f172a !important; }
+      .eval-page { page-break-after: always; padding: 10mm; background: #ffffff; color: #0f172a; font-size: 11px; line-height: 1.5; }
+      .eval-page:last-child { page-break-after: auto; }
+    }
   </style>
 </head>
 <body class="antialiased min-h-screen p-2 sm:p-4 selection:bg-teal-500/30 selection:text-white">
@@ -218,6 +224,10 @@
           <button onclick="loadLiveMetrics()" id="refreshBtn" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/15 font-semibold text-[11px] transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
             <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
             <span>Sinkronkan Data</span>
+          </button>
+          <button onclick="printEvaluasiPdf()" class="px-2.5 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-[11px] transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
+            <span>Print PDF</span>
           </button>
         </div>
 
@@ -3718,6 +3728,104 @@
       }, { passive: true });
     })();
 
+    function printEvaluasiPdf() {
+      const area = document.getElementById('evaluasiPrintArea');
+      if (!area) return;
+
+      const rows = lastFilteredRows && lastFilteredRows.length ? lastFilteredRows : liveRows;
+      const vSel = document.getElementById('filterVendor')?.value || 'ALL';
+      const vendorNama = vSel === 'TETRA' ? 'PT Tetramega' : (vSel === 'NASYA' ? 'PT Nasya' : 'PT Nasya & PT Tetramega');
+      const areaNama = vSel === 'TETRA' ? 'Terminal Domestik' : (vSel === 'NASYA' ? 'Terminal Internasional' : 'Terminal Internasional & Domestik');
+
+      const blnMap = { '09':'September','10':'Oktober','11':'November','12':'Desember','01':'Januari','02':'Februari','03':'Maret','04':'April','05':'Mei','06':'Juni','07':'Juli','08':'Agustus' };
+      const byM = {};
+      rows.forEach(r => {
+        const m = r[0] || 'Lainnya';
+        if (!byM[m]) byM[m] = { tot:0, c:0, o:0, p:0, ov:0, mOk:0, mTot:0, dR:0, dRc:0, dS:0, dSc:0 };
+        const d = byM[m];
+        d.tot++;
+        if (r[4] === 'C') d.c++; else if (r[4] === 'P') d.p++; else d.o++;
+        if (r[5] === 1 && r[4] !== 'C') d.ov++;
+        if (r[10] >= 0) { d.mTot++; if (r[10] === 1) d.mOk++; }
+        if (r[12] >= 0) { d.dR += r[12]; d.dRc++; }
+        if (r[13] >= 0) { d.dS += r[13]; d.dSc++; }
+      });
+
+      const mKeys = Object.keys(byM).filter(k => k !== 'Lainnya').sort();
+      const fmtBln = ym => { const p = ym.split('-'); return (blnMap[p[1]] || p[1]) + ' ' + p[0]; };
+
+      const totAll = rows.length;
+      const totClose = rows.filter(r => r[4] === 'C').length;
+      const totOv = rows.filter(r => r[5] === 1 && r[4] !== 'C').length;
+      const pctAll = totAll ? ((totClose / totAll) * 100).toFixed(1).replace('.', ',') : '0,0';
+
+      const matriksRows = mKeys.map(ym => {
+        const d = byM[ym];
+        const pct = d.tot ? ((d.c / d.tot) * 100).toFixed(1).replace('.', ',') : '0,0';
+        const avgR = d.dRc ? (d.dR / d.dRc).toFixed(1).replace('.', ',') : '0,0';
+        const mobP = d.mTot ? ((d.mOk / d.mTot) * 100).toFixed(1).replace('.', ',') : '0,0';
+        const avgS = d.dSc ? (d.dS / d.dSc).toFixed(1).replace('.', ',') : '0,0';
+        return `<tr>
+          <td style="border:1px solid #cbd5e1;padding:6px;font-weight:600;">${fmtBln(ym)}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${d.tot} / ${d.c}</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;font-weight:700;color:#0f766e;">${pct}%</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;color:#be123c;">${d.ov} Kasus</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${avgR} mnt</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${mobP}%</td>
+          <td style="border:1px solid #cbd5e1;padding:6px;text-align:center;">${avgS} jam</td>
+        </tr>`;
+      }).join('');
+
+      area.innerHTML = `
+        <div class="eval-page">
+          <div style="background:#0f2942;color:#fff;padding:14px 18px;border-radius:8px;margin-bottom:14px;">
+            <div style="font-size:9px;letter-spacing:1px;color:#93c5fd;">INJOURNEY AIRPORTS • BANDARA INTERNASIONAL I GUSTI NGURAH RAI</div>
+            <div style="font-size:15px;font-weight:700;margin-top:2px;">Laporan Capaian Kinerja Service Level Standard (SLS)</div>
+            <div style="font-size:10px;color:#cbd5e1;margin-top:3px;">Penyedia: <strong>${vendorNama}</strong> &bull; Area: <strong>${areaNama}</strong></div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:10px;">
+              <div style="font-size:9px;color:#64748b;">TOTAL TEMUAN</div>
+              <div style="font-size:18px;font-weight:800;color:#0f172a;">${totAll.toLocaleString('id-ID')} Kasus</div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:10px;">
+              <div style="font-size:9px;color:#64748b;">TINGKAT PENYELESAIAN (CLOSE)</div>
+              <div style="font-size:18px;font-weight:800;color:#0f766e;">${pctAll}% <span style="font-size:11px;font-weight:500;color:#475569;">(${totClose.toLocaleString('id-ID')})</span></div>
+            </div>
+            <div style="border:1px solid #cbd5e1;border-radius:6px;padding:10px;">
+              <div style="font-size:9px;color:#64748b;">KASUS OVERDUE</div>
+              <div style="font-size:18px;font-weight:800;color:#be123c;">${totOv.toLocaleString('id-ID')} Kasus</div>
+            </div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;font-size:10px;margin-bottom:16px;">
+            <thead><tr style="background:#0f2942;color:#fff;">
+              <th style="border:1px solid #cbd5e1;padding:7px;text-align:left;">Bulan Evaluasi</th>
+              <th style="border:1px solid #cbd5e1;padding:7px;">Masuk / Close</th>
+              <th style="border:1px solid #cbd5e1;padding:7px;">Closure Rate</th>
+              <th style="border:1px solid #cbd5e1;padding:7px;">Overdue</th>
+              <th style="border:1px solid #cbd5e1;padding:7px;">Rata2 Respon</th>
+              <th style="border:1px solid #cbd5e1;padding:7px;">Mobilisasi Tepat</th>
+              <th style="border:1px solid #cbd5e1;padding:7px;">Rata2 Selesai</th>
+            </tr></thead>
+            <tbody>${matriksRows}</tbody>
+          </table>
+
+          <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:10px 12px;font-size:10px;">
+            <strong style="color:#92400e;">Ringkasan Fokus Tindak Lanjut:</strong>
+            <ul style="margin:6px 0 0 16px;padding:0;">
+              <li>Prioritaskan penyelesaian <strong>${totOv.toLocaleString('id-ID')} kasus overdue</strong> agar tidak menumpuk melampaui 7 hari.</li>
+              <li>Pertahankan kecepatan respon awal (&lt; 30 menit) dan mobilisasi lapangan di ${areaNama}.</li>
+            </ul>
+          </div>
+        </div>`;
+
+      document.body.classList.add('print-evaluasi');
+      window.print();
+      setTimeout(() => document.body.classList.remove('print-evaluasi'), 500);
+    }
+    
     window.onload = function() {
       loadLiveMetrics();
       if (typeof google !== 'undefined' && google.script && google.script.run) {
@@ -3725,6 +3833,7 @@
       }
     };
   </script>
+  <div id="evaluasiPrintArea" class="hidden"></div>
 </body>
 </html>
 
