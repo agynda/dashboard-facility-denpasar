@@ -3749,8 +3749,17 @@
     return el && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : '';
   };
 
-  const vendorNama = vendorVal === 'T' ? 'PT Tetramega' : (vendorVal === 'N' ? 'PT Nasya' : 'PT Nasya & PT Tetramega');
-  const areaNama = vendorVal === 'T' ? 'Terminal Domestik' : (vendorVal === 'N' ? 'Terminal Internasional' : 'Terminal Internasional & Domestik');
+  const isTetra = vendorVal === 'T';
+  const isNasya = vendorVal === 'N';
+  const vendorNama = isTetra
+    ? 'PT Tetra Mega Satria'
+    : (isNasya ? 'PT Nasya Karya Perdana' : 'PT Nasya Karya Perdana & PT Tetra Mega Satria');
+  const areaNama = isTetra
+    ? 'Terminal Domestik'
+    : (isNasya ? 'Terminal Internasional' : 'Terminal Internasional & Domestik');
+  const themeColor = isTetra ? '#0284c7' : '#0d9488';
+  const themeSoftBg = isTetra ? '#eff6ff' : '#f0fdfa';
+  const themeSoftBorder = isTetra ? '#bfdbfe' : '#99f6e4';
 
   // Kumpulkan badge filter aktif
   const activeFilters = [];
