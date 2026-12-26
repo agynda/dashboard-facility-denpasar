@@ -3728,16 +3728,41 @@
       }, { passive: true });
     })();
 
-  function printEvaluasiPdf() {
+ function printEvaluasiPdf() {
   const area = document.getElementById('evaluasiPrintArea');
   if (!area) return;
 
-  const rows = (typeof lastFilteredRows !== 'undefined' && lastFilteredRows.length) ? lastFilteredRows : (typeof liveRows !== 'undefined' ? liveRows : []);
-  const bulanVal = document.getElementById('filterBulan')?.value || 'ALL';
-  const vendorVal = document.getElementById('filterVendor')?.value || 'ALL';
+  const rows = (typeof lastFilteredRows !== 'undefined' && lastFilteredRows.length)
+    ? lastFilteredRows
+    : (typeof liveRows !== 'undefined' ? liveRows : []);
+
+  const bulanVal   = document.getElementById('filterBulan')?.value || 'ALL';
+  const sumberVal  = document.getElementById('filterSumber')?.value || 'ALL';
+  const vendorVal  = document.getElementById('filterVendor')?.value || 'ALL';
+  const lokasiVal  = document.getElementById('filterLokasi')?.value || 'ALL';
+  const lingkupVal = document.getElementById('filterLingkup')?.value || 'ALL';
+  const tglMulai   = document.getElementById('filterTglMulai')?.value || '';
+  const tglSelesai = document.getElementById('filterTglSelesai')?.value || '';
+
+  const getSelText = (id) => {
+    const el = document.getElementById(id);
+    return el && el.selectedIndex >= 0 ? el.options[el.selectedIndex].text : '';
+  };
 
   const vendorNama = vendorVal === 'T' ? 'PT Tetramega' : (vendorVal === 'N' ? 'PT Nasya' : 'PT Nasya & PT Tetramega');
   const areaNama = vendorVal === 'T' ? 'Terminal Domestik' : (vendorVal === 'N' ? 'Terminal Internasional' : 'Terminal Internasional & Domestik');
+
+  // Kumpulkan badge filter aktif
+  const activeFilters = [];
+  if (bulanVal !== 'ALL') activeFilters.push('Bulan: ' + getSelText('filterBulan'));
+  if (sumberVal !== 'ALL') activeFilters.push('Sumber: ' + getSelText('filterSumber'));
+  if (vendorVal !== 'ALL') activeFilters.push('Vendor: ' + vendorNama);
+  if (lokasiVal !== 'ALL') activeFilters.push('Lokasi: ' + getSelText('filterLokasi'));
+  if (lingkupVal !== 'ALL') activeFilters.push('Lingkup: ' + getSelText('filterLingkup'));
+  if (tglMulai || tglSelesai) activeFilters.push(`Tanggal: ${tglMulai || '...'} s/d ${tglSelesai || '...'}`);
+  const filterBadgesHtml = activeFilters.length
+    ? activeFilters.map(f => `<span style="display:inline-block;background:#f0fdfa;border:1px solid #99f6e4;color:#0f766e;padding:2px 7px;border-radius:99px;font-size:8px;font-weight:600;margin-right:4px;margin-top:3px;">${f}</span>`).join('')
+    : '<span style="display:inline-block;background:#f8fafc;border:1px solid #e2e8f0;color:#64748b;padding:2px 7px;border-radius:99px;font-size:8px;font-weight:600;margin-top:3px;">Filter: Semua Data (Kumulatif)</span>';
 
   const bulanNamaMap = { '01':'Januari','02':'Februari','03':'Maret','04':'April','05':'Mei','06':'Juni','07':'Juli','08':'Agustus','09':'September','10':'Oktober','11':'November','12':'Desember' };
   const fmtBulan = (ym) => {
@@ -3752,8 +3777,12 @@
   };
 
   const byM = {};
+  const lingkupCnt = { 'Sipil/Arsitektur': 0, 'Toilet': 0, 'Kebocoran': 0 };
+  const sumberCnt = {};
+  const lokSpCnt = {};
   let total = 0, closed = 0, openCnt = 0, overdue = 0;
   let sumResp = 0, cntResp = 0, sumSel = 0, cntSel = 0, mobOk = 0, mobTot = 0;
+  let dokB = 0, dokP = 0, dokA = 0, dokAll = 0;
 
   rows.forEach(r => {
     const ym = r[0] || 'Lainnya';
@@ -3783,6 +3812,27 @@
 
     const dSel = Number(r[13]);
     if (!isNaN(dSel) && dSel >= 0) { sumSel += dSel; cntSel++; m.sumS += dSel; m.cntS++; }
+
+    // Lingkup
+    const lg = r[6];
+    if (lg === 'T') lingkupCnt['Toilet']++;
+    else if (lg === 'K') lingkupCnt['Kebocoran']++;
+    else lingkupCnt['Sipil/Arsitektur']++;
+
+    // Sumber
+    const src = r[1] || 'Lainnya';
+    sumberCnt[src] = (sumberCnt[src] || 0) + 1;
+
+    // Lokasi spesifik
+    const sp = String(r[18] || '').trim();
+    if (sp && sp !== '-') lokSpCnt[sp] = (lokSpCnt[sp] || 0) + 1;
+
+    // Dokumentasi
+    const b = Boolean(r[19]), p = Boolean(r[20]), a = Boolean(r[21]);
+    if (b) dokB++;
+    if (p) dokP++;
+    if (a) dokA++;
+    if (b && p && a) dokAll++;
   });
 
   const months = Object.keys(byM).sort();
@@ -3796,8 +3846,8 @@
   const mobPct = mobTot ? ((mobOk / mobTot) * 100).toFixed(1).replace('.', ',') : '0,0';
 
   const buildBarSvg = (items, opts) => {
-    const W = opts.w || 320, H = opts.h || 135;
-    const padL = 28, padR = 10, padT = 18, padB = 24;
+    const W = opts.w || 320, H = opts.h || 125;
+    const padL = 28, padR = 10, padT = 18, padB = 22;
     const cw = W - padL - padR, ch = H - padT - padB;
     const maxV = Math.max(1, ...items.map(i => i.val));
     const n = items.length || 1;
@@ -3818,15 +3868,14 @@
       const col = it.color || opts.color || '#14b8a6';
       svg += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="4" fill="${col}"/>`;
       svg += `<text x="${x + bw / 2}" y="${y - 4}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#0f172a">${it.labelVal !== undefined ? it.labelVal : it.val}</text>`;
-      svg += `<text x="${x + bw / 2}" y="${H - 8}" text-anchor="middle" font-size="8" fill="#64748b">${it.label}</text>`;
+      svg += `<text x="${x + bw / 2}" y="${H - 7}" text-anchor="middle" font-size="8" fill="#64748b">${it.label}</text>`;
     });
     svg += `</svg>`;
     return svg;
   };
 
-  // Grafik 1: Tren Volume & Closure Rate
   const g1Svg = (() => {
-    const W = 680, H = 160, padL = 36, padR = 36, padT = 22, padB = 26;
+    const W = 680, H = 148, padL = 36, padR = 36, padT = 20, padB = 24;
     const cw = W - padL - padR, ch = H - padT - padB;
     const maxV = Math.max(1, ...months.map(ym => byM[ym].tot));
     const n = months.length || 1;
@@ -3850,7 +3899,7 @@
       svg += `<text x="${cx - bw / 2 - 2}" y="${y1 - 3}" text-anchor="middle" font-size="8" font-weight="700" fill="#0369a1">${d.tot}</text>`;
       svg += `<rect x="${cx + 2}" y="${y2}" width="${bw}" height="${h2}" rx="3" fill="#10b981"/>`;
       svg += `<text x="${cx + bw / 2 + 2}" y="${y2 - 3}" text-anchor="middle" font-size="8" font-weight="700" fill="#047857">${d.cls}</text>`;
-      svg += `<text x="${cx}" y="${H - 8}" text-anchor="middle" font-size="8.5" fill="#475569">${fmtBulanShort(ym)}</text>`;
+      svg += `<text x="${cx}" y="${H - 7}" text-anchor="middle" font-size="8.5" fill="#475569">${fmtBulanShort(ym)}</text>`;
       const rate = d.tot ? (d.cls / d.tot) * 100 : 0;
       const py = padT + ch - (rate / 100) * ch;
       pts.push({ x: cx, y: py, rate: rate.toFixed(1).replace('.', ',') + '%' });
@@ -3866,7 +3915,7 @@
     return svg;
   })();
 
-  const g2aSvg = buildBarSvg(months.map(ym => ({ label: fmtBulanShort(ym), val: byM[ym].ov, color: '#f43f5e' })), { w: 330, h: 130 });
+  const g2aSvg = buildBarSvg(months.map(ym => ({ label: fmtBulanShort(ym), val: byM[ym].ov, color: '#f43f5e' })), { w: 330, h: 120 });
   const tot1_3 = months.reduce((a, ym) => a + byM[ym].ov1_3, 0);
   const tot4_7 = months.reduce((a, ym) => a + byM[ym].ov4_7, 0);
   const tot7p  = months.reduce((a, ym) => a + byM[ym].ov7p, 0);
@@ -3874,34 +3923,68 @@
     { label: '1-3 Hari', val: tot1_3, color: '#fbbf24' },
     { label: '4-7 Hari', val: tot4_7, color: '#f97316' },
     { label: '>7 Hari',  val: tot7p,  color: '#e11d48' }
-  ], { w: 330, h: 130 });
+  ], { w: 330, h: 120 });
 
   const g3aSvg = buildBarSvg(months.map(ym => {
     const v = byM[ym].cntR ? +(byM[ym].sumR / byM[ym].cntR).toFixed(1) : 0;
     return { label: fmtBulanShort(ym), val: v, labelVal: String(v).replace('.', ','), color: '#0ea5e9' };
-  }), { w: 220, h: 125 });
+  }), { w: 220, h: 120 });
 
   const g3bSvg = buildBarSvg(months.map(ym => {
     const v = byM[ym].mobTot ? +((byM[ym].mobOk / byM[ym].mobTot) * 100).toFixed(1) : 0;
     return { label: fmtBulanShort(ym), val: v, labelVal: String(v).replace('.', ',') + '%', color: '#14b8a6' };
-  }), { w: 220, h: 125 });
+  }), { w: 220, h: 120 });
 
   const g3cSvg = buildBarSvg(months.map(ym => {
     const v = byM[ym].cntS ? +(byM[ym].sumS / byM[ym].cntS).toFixed(1) : 0;
     return { label: fmtBulanShort(ym), val: v, labelVal: String(v).replace('.', ','), color: '#6366f1' };
-  }), { w: 220, h: 125 });
+  }), { w: 220, h: 120 });
 
-  const thMonths = months.map(ym => `<th style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#475569;font-weight:700;background:#f8fafc;">${fmtBulanShort(ym)}</th>`).join('');
+  const mkProgRow = (label, val, tot, col) => {
+    const pct = tot ? Math.round((val / tot) * 100) : 0;
+    return `<div style="margin-bottom:6px;">
+      <div style="display:flex;justify-content:space-between;font-size:9px;margin-bottom:2px;">
+        <span style="color:#334155;font-weight:600;">${label}</span>
+        <span style="color:#0f172a;font-weight:700;">${val.toLocaleString('id-ID')} (${pct}%)</span>
+      </div>
+      <div style="width:100%;height:6px;background:#f1f5f9;border-radius:99px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${col};border-radius:99px;"></div>
+      </div>
+    </div>`;
+  };
+
+  const lingkupHtml = [
+    ['Sipil / Arsitektur', lingkupCnt['Sipil/Arsitektur'], '#0ea5e9'],
+    ['Toilet', lingkupCnt['Toilet'], '#14b8a6'],
+    ['Kebocoran', lingkupCnt['Kebocoran'], '#6366f1']
+  ].map(([k, v, c]) => mkProgRow(k, v, total, c)).join('');
+
+  const sumberHtml = Object.entries(sumberCnt).sort((a, b) => b[1] - a[1]).slice(0, 4)
+    .map(([k, v]) => mkProgRow(k, v, total, '#10b981')).join('');
+
+  const topLokHtml = Object.entries(lokSpCnt).sort((a, b) => b[1] - a[1]).slice(0, 5)
+    .map(([k, v], i) => `<div style="display:flex;justify-content:space-between;font-size:9px;padding:4px 0;border-bottom:1px solid #f1f5f9;">
+      <span style="color:#334155;">${i + 1}. ${k}</span>
+      <span style="font-weight:700;color:#0f172a;">${v} kasus</span>
+    </div>`).join('') || '<div style="font-size:9px;color:#94a3b8;">Belum ada data lokasi spesifik.</div>';
+
+  const dokHtml =
+    mkProgRow('Foto Temuan (Before)', dokB, total, '#38bdf8') +
+    mkProgRow('Penanganan Awal (Progres)', dokP, total, '#f59e0b') +
+    mkProgRow('Evidence Selesai (After)', dokA, total, '#10b981') +
+    `<div style="font-size:8.5px;color:#0f766e;font-weight:700;margin-top:4px;">Lengkap 3 Tahap: ${dokAll.toLocaleString('id-ID')} (${total ? Math.round((dokAll/total)*100) : 0}%)</div>`;
+
+  const thMonths = months.map(ym => `<th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:center;color:#475569;font-weight:700;background:#f8fafc;">${fmtBulanShort(ym)}</th>`).join('');
   const mkMatrixRow = (label, fn) => `<tr>
-    <td style="padding:7px 8px;border-bottom:1px solid #f1f5f9;font-weight:600;color:#1e293b;">${label}</td>
-    ${months.map(ym => `<td style="padding:7px 8px;border-bottom:1px solid #f1f5f9;text-align:center;color:#334155;">${fn(byM[ym])}</td>`).join('')}
+    <td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;font-weight:600;color:#1e293b;">${label}</td>
+    ${months.map(ym => `<td style="padding:6px 8px;border-bottom:1px solid #f1f5f9;text-align:center;color:#334155;">${fn(byM[ym])}</td>`).join('')}
   </tr>`;
 
   const matrixHtml = `
-    <table style="width:100%;border-collapse:collapse;font-size:10px;">
+    <table style="width:100%;border-collapse:collapse;font-size:9.5px;">
       <thead>
         <tr>
-          <th style="padding:7px 8px;border-bottom:1px solid #e2e8f0;text-align:left;color:#475569;font-weight:700;background:#f8fafc;">Indikator Kinerja</th>
+          <th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:left;color:#475569;font-weight:700;background:#f8fafc;">Indikator Kinerja</th>
           ${thMonths}
         </tr>
       </thead>
@@ -3916,108 +3999,129 @@
       </tbody>
     </table>`;
 
-  const cardStyle = 'border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;background:#ffffff;';
+  const cardStyle = 'border:1px solid #e2e8f0;border-radius:12px;padding:11px 13px;background:#ffffff;';
 
   area.innerHTML = `
     <!-- HALAMAN 1 -->
-    <div style="padding:16px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#0f172a;background:#ffffff;">
-      <!-- Header ala Dashboard Vercel -->
-      <div style="${cardStyle}padding:12px 16px;margin-bottom:12px;border-bottom:3px solid #14b8a6;">
-        <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div style="padding:14px 18px;font-family:'Plus Jakarta Sans',sans-serif;color:#0f172a;background:#ffffff;">
+      <div style="${cardStyle}padding:11px 15px;margin-bottom:10px;border-bottom:3px solid #14b8a6;">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div>
-            <div style="font-size:9px;font-weight:700;color:#0d9488;letter-spacing:0.5px;text-transform:uppercase;">Bandara Internasional I Gusti Ngurah Rai • inJourney AIRPORTS</div>
+            <div style="font-size:8.5px;font-weight:700;color:#0d9488;letter-spacing:0.5px;text-transform:uppercase;">Bandara Internasional I Gusti Ngurah Rai • inJourney AIRPORTS</div>
             <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:2px;">Laporan Capaian Kinerja Service Level Standard (SLS)</div>
           </div>
-          <div style="text-align:right;font-size:9.5px;color:#64748b;">
+          <div style="text-align:right;font-size:9px;color:#64748b;shrink:0;">
             <div><strong>${vendorNama}</strong></div>
             <div>${areaNama} • ${periodeLabel}</div>
           </div>
         </div>
+        <div style="margin-top:6px;">${filterBadgesHtml}</div>
       </div>
 
-      <!-- 4 Kartu KPI ala Dashboard -->
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px;">
-        <div style="${cardStyle}padding:10px 12px;">
-          <div style="font-size:9px;color:#64748b;font-weight:600;">Total Temuan Fasilitas</div>
-          <div style="font-size:18px;font-weight:800;color:#0f172a;margin-top:2px;">${total.toLocaleString('id-ID')} <span style="font-size:10px;font-weight:500;color:#64748b;">Kasus</span></div>
-          <div style="font-size:8.5px;color:#94a3b8;margin-top:2px;">${months.length} Bulan Evaluasi</div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:10px;">
+        <div style="${cardStyle}padding:9px 11px;">
+          <div style="font-size:8.5px;color:#64748b;font-weight:600;">Total Temuan Fasilitas</div>
+          <div style="font-size:17px;font-weight:800;color:#0f172a;margin-top:2px;">${total.toLocaleString('id-ID')} <span style="font-size:9.5px;font-weight:500;color:#64748b;">Kasus</span></div>
+          <div style="font-size:8px;color:#94a3b8;margin-top:2px;">${months.length} Bulan Evaluasi</div>
         </div>
-        <div style="${cardStyle}padding:10px 12px;">
-          <div style="font-size:9px;color:#64748b;font-weight:600;">Status Close (Selesai)</div>
-          <div style="font-size:18px;font-weight:800;color:#10b981;margin-top:2px;">${closed.toLocaleString('id-ID')} <span style="font-size:10px;background:#d1fae5;color:#047857;padding:1px 6px;border-radius:99px;">${closurePct}%</span></div>
-          <div style="font-size:8.5px;color:#94a3b8;margin-top:2px;">Open / Progres: ${openCnt.toLocaleString('id-ID')}</div>
+        <div style="${cardStyle}padding:9px 11px;">
+          <div style="font-size:8.5px;color:#64748b;font-weight:600;">Status Close (Selesai)</div>
+          <div style="font-size:17px;font-weight:800;color:#10b981;margin-top:2px;">${closed.toLocaleString('id-ID')} <span style="font-size:9.5px;background:#d1fae5;color:#047857;padding:1px 6px;border-radius:99px;">${closurePct}%</span></div>
+          <div style="font-size:8px;color:#94a3b8;margin-top:2px;">Open / Progres: ${openCnt.toLocaleString('id-ID')}</div>
         </div>
-        <div style="${cardStyle}padding:10px 12px;">
-          <div style="font-size:9px;color:#64748b;font-weight:600;">Kecepatan Respon Awal</div>
-          <div style="font-size:18px;font-weight:800;color:#0ea5e9;margin-top:2px;">${avgResp} <span style="font-size:10px;font-weight:500;color:#64748b;">Menit</span></div>
-          <div style="font-size:8.5px;color:#94a3b8;margin-top:2px;">Mobilisasi Tepat: ${mobPct}%</div>
+        <div style="${cardStyle}padding:9px 11px;">
+          <div style="font-size:8.5px;color:#64748b;font-weight:600;">Kecepatan Respon Awal</div>
+          <div style="font-size:17px;font-weight:800;color:#0ea5e9;margin-top:2px;">${avgResp} <span style="font-size:9.5px;font-weight:500;color:#64748b;">Menit</span></div>
+          <div style="font-size:8px;color:#94a3b8;margin-top:2px;">Mobilisasi Tepat: ${mobPct}%</div>
         </div>
-        <div style="${cardStyle}padding:10px 12px;">
-          <div style="font-size:9px;color:#64748b;font-weight:600;">Overdue (Lewat Batas)</div>
-          <div style="font-size:18px;font-weight:800;color:#f43f5e;margin-top:2px;">${overdue.toLocaleString('id-ID')} <span style="font-size:10px;font-weight:500;color:#64748b;">Kasus</span></div>
-          <div style="font-size:8.5px;color:#94a3b8;margin-top:2px;">Rata-rata Selesai: ${avgSel} Jam</div>
+        <div style="${cardStyle}padding:9px 11px;">
+          <div style="font-size:8.5px;color:#64748b;font-weight:600;">Overdue (Lewat Batas)</div>
+          <div style="font-size:17px;font-weight:800;color:#f43f5e;margin-top:2px;">${overdue.toLocaleString('id-ID')} <span style="font-size:9.5px;font-weight:500;color:#64748b;">Kasus</span></div>
+          <div style="font-size:8px;color:#94a3b8;margin-top:2px;">Rata-rata Selesai: ${avgSel} Jam</div>
         </div>
       </div>
 
-      <!-- Grafik 1 -->
-      <div style="${cardStyle}margin-bottom:12px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
-          <div style="font-size:11px;font-weight:700;color:#0f172a;">Tren Volume Pekerjaan &amp; Closure Rate</div>
+      <div style="${cardStyle}margin-bottom:10px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+          <div style="font-size:10.5px;font-weight:700;color:#0f172a;">Tren Volume Pekerjaan &amp; Closure Rate</div>
           <div style="font-size:8.5px;color:#64748b;">&#9632; <span style="color:#38bdf8;">Masuk</span> &nbsp; &#9632; <span style="color:#10b981;">Close</span> &nbsp; &#9679; <span style="color:#f59e0b;">Closure %</span></div>
         </div>
         ${g1Svg}
       </div>
 
-      <!-- Grafik 2 -->
-      <div style="${cardStyle}">
-        <div style="font-size:11px;font-weight:700;color:#0f172a;margin-bottom:6px;">Analisis Kasus Overdue &amp; Umur Keterlambatan</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-          <div style="background:#f8fafc;border-radius:8px;padding:8px;">
-            <div style="font-size:9px;font-weight:700;color:#475569;text-align:center;">Tren Overdue per Bulan</div>
+      <div style="${cardStyle}margin-bottom:10px;">
+        <div style="font-size:10.5px;font-weight:700;color:#0f172a;margin-bottom:5px;">Analisis Kasus Overdue &amp; Umur Keterlambatan</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div style="background:#f8fafc;border-radius:8px;padding:7px;">
+            <div style="font-size:8.5px;font-weight:700;color:#475569;text-align:center;">Tren Overdue per Bulan</div>
             ${g2aSvg}
           </div>
-          <div style="background:#f8fafc;border-radius:8px;padding:8px;">
-            <div style="font-size:9px;font-weight:700;color:#475569;text-align:center;">Distribusi Umur Keterlambatan</div>
+          <div style="background:#f8fafc;border-radius:8px;padding:7px;">
+            <div style="font-size:8.5px;font-weight:700;color:#475569;text-align:center;">Distribusi Umur Keterlambatan</div>
             ${g2bSvg}
           </div>
+        </div>
+      </div>
+
+      <!-- Pengisi Ruang Kosong Halaman 1: Lingkup & Sumber -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div style="${cardStyle}">
+          <div style="font-size:10px;font-weight:700;color:#0f172a;margin-bottom:6px;">Proporsi Lingkup Pekerjaan</div>
+          ${lingkupHtml}
+        </div>
+        <div style="${cardStyle}">
+          <div style="font-size:10px;font-weight:700;color:#0f172a;margin-bottom:6px;">Sumber Temuan Terbanyak</div>
+          ${sumberHtml}
         </div>
       </div>
     </div>
 
     <!-- HALAMAN 2 -->
-    <div style="page-break-before:always;padding:16px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#0f172a;background:#ffffff;">
-      <div style="${cardStyle}margin-bottom:12px;">
-        <div style="font-size:11px;font-weight:700;color:#0f172a;margin-bottom:8px;">Responsivitas, Mobilisasi &amp; Waktu Penyelesaian</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;">
-          <div style="background:#f8fafc;border-radius:8px;padding:8px;">
-            <div style="font-size:9px;font-weight:700;color:#0369a1;text-align:center;">Respon Awal (Menit)</div>
+    <div style="page-break-before:always;padding:14px 18px;font-family:'Plus Jakarta Sans',sans-serif;color:#0f172a;background:#ffffff;">
+      <div style="${cardStyle}margin-bottom:10px;">
+        <div style="font-size:10.5px;font-weight:700;color:#0f172a;margin-bottom:6px;">Responsivitas, Mobilisasi &amp; Waktu Penyelesaian</div>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;">
+          <div style="background:#f8fafc;border-radius:8px;padding:7px;">
+            <div style="font-size:8.5px;font-weight:700;color:#0369a1;text-align:center;">Respon Awal (Menit)</div>
             ${g3aSvg}
           </div>
-          <div style="background:#f8fafc;border-radius:8px;padding:8px;">
-            <div style="font-size:9px;font-weight:700;color:#0d9488;text-align:center;">Mobilisasi Tepat (%)</div>
+          <div style="background:#f8fafc;border-radius:8px;padding:7px;">
+            <div style="font-size:8.5px;font-weight:700;color:#0d9488;text-align:center;">Mobilisasi Tepat (%)</div>
             ${g3bSvg}
           </div>
-          <div style="background:#f8fafc;border-radius:8px;padding:8px;">
-            <div style="font-size:9px;font-weight:700;color:#4338ca;text-align:center;">Durasi Selesai (Jam)</div>
+          <div style="background:#f8fafc;border-radius:8px;padding:7px;">
+            <div style="font-size:8.5px;font-weight:700;color:#4338ca;text-align:center;">Durasi Selesai (Jam)</div>
             ${g3cSvg}
           </div>
         </div>
       </div>
 
-      <div style="${cardStyle}margin-bottom:12px;">
-        <div style="font-size:11px;font-weight:700;color:#0f172a;margin-bottom:6px;">Rekapitulasi Indikator Kinerja Utama</div>
+      <div style="${cardStyle}margin-bottom:10px;">
+        <div style="font-size:10.5px;font-weight:700;color:#0f172a;margin-bottom:5px;">Rekapitulasi Indikator Kinerja Utama</div>
         ${matrixHtml}
       </div>
 
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:10px 14px;">
-        <div style="font-size:10px;font-weight:700;color:#92400e;margin-bottom:4px;">Ringkasan Fokus Tindak Lanjut:</div>
-        <ul style="margin:0;padding-left:16px;font-size:9.5px;color:#78350f;line-height:1.5;">
+      <!-- Pengisi Ruang Kosong Halaman 2: Top 5 Lokasi & Kelengkapan Dokumentasi -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div style="${cardStyle}">
+          <div style="font-size:10px;font-weight:700;color:#0f172a;margin-bottom:4px;">Top 5 Lokasi Spesifik Terpadat</div>
+          ${topLokHtml}
+        </div>
+        <div style="${cardStyle}">
+          <div style="font-size:10px;font-weight:700;color:#0f172a;margin-bottom:6px;">Kelengkapan Dokumentasi Lapangan</div>
+          ${dokHtml}
+        </div>
+      </div>
+
+      <div style="background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:9px 13px;">
+        <div style="font-size:9.5px;font-weight:700;color:#92400e;margin-bottom:3px;">Ringkasan Fokus Tindak Lanjut:</div>
+        <ul style="margin:0;padding-left:16px;font-size:9px;color:#78350f;line-height:1.45;">
           <li>Prioritaskan penyelesaian <strong>${overdue.toLocaleString('id-ID')} kasus overdue</strong> (${tot7p} kasus terlambat &gt; 7 hari) agar tidak menumpuk.</li>
           <li>Pertahankan kecepatan respon awal (${avgResp} menit) dan tingkatkan ketepatan mobilisasi (${mobPct}%) di area ${areaNama}.</li>
         </ul>
       </div>
 
-      <div style="margin-top:12px;display:flex;justify-content:space-between;font-size:8.5px;color:#94a3b8;">
+      <div style="margin-top:10px;display:flex;justify-content:space-between;font-size:8px;color:#94a3b8;">
         <span>Dashboard SLS Terminal Facilities • Bandara Internasional I Gusti Ngurah Rai</span>
         <span>Dicetak otomatis dari sistem</span>
       </div>
