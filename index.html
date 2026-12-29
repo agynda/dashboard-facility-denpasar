@@ -3428,7 +3428,7 @@
         updateInputSpesifik();
         updateInFotoLabel();
         initInputTemuanDate();
-        showCustomNotice('Berhasil dikirim ke Google Sheets & Supabase (baris ' + res.row + ').', true);
+        showCustomNotice('Berhasil dikirim ke Database (baris ' + res.row + ').', true);
         loadLiveMetrics();
       } else {
         showCustomNotice('Gagal mengirim: ' + (res && res.error ? res.error : 'Unknown error'));
@@ -3942,12 +3942,7 @@ function buildSuratDinasHtml() {
           Jl. Airport Ngurah Rai, Tuban, Kuta, Badung, Bali, 80361, Indonesia<br>
           Telp. : (+62361) 9351011 | www.injourneyairports.id
         </div>
-        <svg width="130" height="130" viewBox="0 0 100 100" style="opacity:0.25;shrink:0;">
-          <path d="M50 5 C28 5 5 28 5 50 C25 50 42 35 50 5 Z" fill="#ef6b5b"/>
-          <path d="M50 5 C72 5 95 28 95 50 C75 50 58 35 50 5 Z" fill="#46c3cc"/>
-          <path d="M50 95 C28 95 5 72 5 50 C25 50 42 65 50 95 Z" fill="#f7b544"/>
-          <path d="M50 95 C72 95 95 72 95 50 C75 50 58 65 50 95 Z" fill="#9bc53d"/>
-        </svg>
+        <img src="https://lh3.googleusercontent.com/d/14M13H75lEDGU91ExP8rcUSZ9C_5DVfOr/view?usp=sharing" style="width:135px;height:auto;opacity:0.25;shrink:0;" />
       </div>
     </div>
 
@@ -4052,7 +4047,7 @@ function cetakSuratDinas4Hal() {
     };
   </script>
 
-<section id="tabSurat" class="tab-pane hidden">
+<section id="tabSurat" class="tab-pane hidden !mt-3">
   <div class="flex flex-col lg:flex-row gap-4 items-start">
     <!-- Filter Simpel di Kiri (Sticky, tidak ikut ke-scroll) -->
     <div class="w-full lg:w-72 shrink-0 lg:sticky lg:top-4 glass-panel rounded-2xl p-4 space-y-3">
@@ -4092,7 +4087,7 @@ function cetakSuratDinas4Hal() {
           Cetak PDF
         </button>
       </div>
-      <div id="suratDinasPreviewBody" class="max-h-[calc(100vh-180px)] overflow-y-auto space-y-5 pr-1"></div>
+      <div id="suratDinasPreviewBody" class="max-h-[calc(100vh-140px)] overflow-y-auto space-y-5 pr-1"></div>
     </div>
   </div>
 </section>
