@@ -1502,7 +1502,7 @@
   <div id="customNoticeModal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 no-print" onclick="if(event.target===this) closeCustomNotice()">
     <div class="glass-panel rounded-2xl max-w-md w-full p-5 space-y-4 text-center shadow-2xl">
       <div id="customNoticeIcon" class="w-10 h-10 rounded-full bg-teal-500/15 text-teal-600 flex items-center justify-center mx-auto font-bold text-lg">!</div>
-      <p id="customNoticeText" class="text-xs font-medium text-slate-700 leading-relaxed"></p>
+      <p id="customNoticeText" class="text-xs font-medium text-slate-700 leading-relaxed break-all whitespace-pre-wrap"></p>
       <button onclick="closeCustomNotice()" class="px-5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs cursor-pointer">OK</button>
     </div>
   </div>
