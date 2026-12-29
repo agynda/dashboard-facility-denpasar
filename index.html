@@ -4016,69 +4016,7 @@ function buildSuratDinasHtml() {
       </div>
     </div>
   `;
-   
-    <!-- HALAMAN 3: LAMPIRAN GRAFIK 1 & 2 -->
-    <div style="page-break-before:always;padding:14px 18px;font-family:'Plus Jakarta Sans',sans-serif;color:#0f172a;background:#ffffff;max-width:794px;margin:0 auto 16px auto;">
-      <div style="${cardStyle}padding:11px 15px;margin-bottom:10px;border-bottom:3px solid ${themeColor};">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          <div>
-            <div style="font-size:8.5px;font-weight:700;color:${themeColor};text-transform:uppercase;">Bandara Internasional I Gusti Ngurah Rai • inJourney AIRPORTS</div>
-            <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:2px;">Laporan Capaian Kinerja Service Level Standard (SLS)</div>
-          </div>
-          <div style="text-align:right;font-size:9px;color:#64748b;">
-            <div><strong>${vendorShort}</strong></div>
-            <div>${areaNama} • ${periodeStr}</div>
-          </div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:10px;">
-        <div style="${cardStyle}padding:9px 11px;"><div style="font-size:8.5px;color:#64748b;font-weight:600;">Total Temuan</div><div style="font-size:17px;font-weight:800;">${total.toLocaleString('id-ID')}</div></div>
-        <div style="${cardStyle}padding:9px 11px;"><div style="font-size:8.5px;color:#64748b;font-weight:600;">Status Close</div><div style="font-size:17px;font-weight:800;color:#10b981;">${closed.toLocaleString('id-ID')} (${closurePct}%)</div></div>
-        <div style="${cardStyle}padding:9px 11px;"><div style="font-size:8.5px;color:#64748b;font-weight:600;">Respon Awal</div><div style="font-size:17px;font-weight:800;color:#0ea5e9;">${avgResp} mnt</div></div>
-        <div style="${cardStyle}padding:9px 11px;"><div style="font-size:8.5px;color:#64748b;font-weight:600;">Overdue</div><div style="font-size:17px;font-weight:800;color:#f43f5e;">${overdue.toLocaleString('id-ID')}</div></div>
-      </div>
-      <div style="${cardStyle}margin-bottom:10px;">
-        <div style="font-size:10.5px;font-weight:700;margin-bottom:3px;">Tren Volume Pekerjaan &amp; Closure Rate</div>
-        ${g1Svg}
-      </div>
-      <div style="${cardStyle}margin-bottom:10px;">
-        <div style="font-size:10.5px;font-weight:700;margin-bottom:5px;">Analisis Kasus Overdue &amp; Umur Keterlambatan</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-          <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;text-align:center;">Tren Overdue per Bulan</div>${g2aSvg}</div>
-          <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;text-align:center;">Distribusi Umur Keterlambatan</div>${g2bSvg}</div>
-        </div>
-      </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <div style="${cardStyle}"><div style="font-size:10px;font-weight:700;margin-bottom:6px;">Proporsi Lingkup Pekerjaan</div>${lingkupHtml}</div>
-        <div style="${cardStyle}"><div style="font-size:10px;font-weight:700;margin-bottom:6px;">Sumber Temuan Terbanyak</div>${sumberHtml}</div>
-      </div>
-    </div>
-
-    <!-- HALAMAN 4: LAMPIRAN GRAFIK 3 & MATRIKS -->
-    <div style="page-break-before:always;padding:14px 18px;font-family:'Plus Jakarta Sans',sans-serif;color:#0f172a;background:#ffffff;max-width:794px;margin:0 auto;">
-      <div style="${cardStyle}margin-bottom:10px;">
-        <div style="font-size:10.5px;font-weight:700;margin-bottom:6px;">Responsivitas, Mobilisasi &amp; Waktu Penyelesaian</div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:9px;">
-          <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;color:#0369a1;text-align:center;">Respon Awal (Menit)</div>${g3aSvg}</div>
-          <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;color:#0d9488;text-align:center;">Mobilisasi Tepat (%)</div>${g3bSvg}</div>
-          <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;color:#4338ca;text-align:center;">Durasi Selesai (Jam)</div>${g3cSvg}</div>
-        </div>
-      </div>
-      <div style="${cardStyle}margin-bottom:10px;"><div style="font-size:10.5px;font-weight:700;margin-bottom:5px;">Rekapitulasi Indikator Kinerja Utama</div>${matrixHtml}</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-        <div style="${cardStyle}"><div style="font-size:10px;font-weight:700;margin-bottom:4px;">Top 5 Lokasi Spesifik Terpadat</div>${topLokHtml}</div>
-        <div style="${cardStyle}"><div style="font-size:10px;font-weight:700;margin-bottom:6px;">Kelengkapan Dokumentasi Lapangan</div>${dokHtml}</div>
-      </div>
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:9px 13px;">
-        <div style="font-size:9.5px;font-weight:700;color:#92400e;margin-bottom:3px;">Ringkasan Fokus Tindak Lanjut:</div>
-        <ul style="margin:0;padding-left:16px;font-size:9px;color:#78350f;line-height:1.45;">
-          <li>Prioritaskan penyelesaian <strong>${overdue.toLocaleString('id-ID')} kasus overdue</strong> (${ov7p} kasus terlambat &gt; 7 hari) agar tidak menumpuk.</li>
-          <li>Pertahankan kecepatan respon awal (${avgResp} menit) dan tingkatkan ketepatan mobilisasi (${mobPct}%) di area ${areaNama}.</li>
-        </ul>
-      </div>
-    </div>
-  `;
-``**}
+}
 
 function renderSuratDinasPreview() {
   const body = document.getElementById('suratDinasPreviewBody');
