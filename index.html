@@ -138,6 +138,12 @@
       .eval-page { page-break-after: always; padding: 10mm; background: #ffffff; color: #0f172a; font-size: 11px; line-height: 1.5; }
       .eval-page:last-child { page-break-after: auto; }
     }
+    @page { size: A4 portrait; margin: 10mm; }
+    body.print-evaluasi .a4-sheet {
+    box-shadow: none !important;
+     margin: 0 !important;
+    max-width: 100% !important;
+}
   </style>
 </head>
 <body class="antialiased min-h-screen p-2 sm:p-4 selection:bg-teal-500/30 selection:text-white">
@@ -182,9 +188,9 @@
           <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path></svg>
           <span class="lg:opacity-0 lg:w-0 lg:overflow-hidden lg:group-hover:opacity-100 lg:group-hover:w-auto transition-all duration-200">Update Tindak Lanjut</span>
         </button>
-        <button onclick="switchTab('tabSurat', this); renderSuratDinasPreview();" title="Cetak Surat Dinas (4 Hal)" class="tab-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white border border-transparent cursor-pointer whitespace-nowrap">
+        <button onclick="switchTab('tabSurat', this); renderSuratDinasPreview();" title="Cetak Surat Dinas" class="tab-btn w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white border border-transparent cursor-pointer whitespace-nowrap">
             <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"></path></svg>
-             <span class="lg:opacity-0 lg:w-0 lg:overflow-hidden lg:group-hover:opacity-100 lg:group-hover:w-auto transition-all duration-200">Surat Dinas (4 Hal)</span>
+             <span class="lg:opacity-0 lg:w-0 lg:overflow-hidden lg:group-hover:opacity-100 lg:group-hover:w-auto transition-all duration-200">Surat Dinas</span>
         </button>
       </nav>
     </aside>
@@ -1498,6 +1504,13 @@
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.classList.remove('active', 'text-white');
         b.classList.add('text-slate-400');
+    
+      const isSurat = tabId === 'tabSurat';
+      document.querySelectorAll('section.glass-panel, #kpiCardsGrid').forEach(el => {
+      if (el.closest('#tabSurat')) return;
+      if (el.id === 'filterSection' || el.innerText.includes('Filter Evaluasi Kinerja') || el.innerText.includes('Total Temuan Fasilitas')) {
+      el.classList.toggle('hidden', isSurat);
+      }
       });
       if (btnEl) {
         btnEl.classList.add('active', 'text-white');
@@ -3882,12 +3895,12 @@ function buildSuratDinasHtml() {
   const matrixHtml = `<table style="width:100%;border-collapse:collapse;font-size:9.5px;"><thead><tr><th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:left;color:#475569;font-weight:700;background:#f8fafc;">Indikator Kinerja</th>${thMonths}</tr></thead><tbody>${mkMatrixRow('Total Temuan Masuk', d => d.tot)}${mkMatrixRow('Temuan Close (Selesai)', d => d.cls)}${mkMatrixRow('Closure Rate (%)', d => `<span style="color:#059669;font-weight:700;">${d.tot ? ((d.cls/d.tot)*100).toFixed(1).replace('.',',') : '0,0'}%</span>`)}${mkMatrixRow('Kasus Overdue', d => `<span style="color:#e11d48;font-weight:700;">${d.ov}</span>`)}${mkMatrixRow('Rata-Rata Respon Awal', d => d.cntR ? (d.sumR/d.cntR).toFixed(1).replace('.',',') + ' mnt' : '-')}${mkMatrixRow('Mobilisasi Tepat Waktu', d => d.mobTot ? ((d.mobOk/d.mobTot)*100).toFixed(1).replace('.',',') + '%' : '-')}${mkMatrixRow('Rata-Rata Durasi Selesai', d => d.cntS ? (d.sumS/d.cntS).toFixed(1).replace('.',',') + ' jam' : '-')}</tbody></table>`;
 
   const cardStyle = 'border:1px solid #e2e8f0;border-radius:12px;padding:11px 13px;background:#ffffff;';
-  const pageBox = 'background:#fff;color:#000;padding:26px 34px;font-family:\'Times New Roman\',serif;font-size:11pt;line-height:1.45;max-width:794px;margin:0 auto 16px auto;box-shadow:0 2px 10px rgba(0,0,0,0.08);';
+  const pageBox = 'a4-sheet position:relative;background:#fff;color:#000;padding:24px 32px;font-family:\'Times New Roman\',serif;font-size:11pt;line-height:1.45;width:210mm;min-height:297mm;margin:0 auto 16px auto;box-shadow:0 2px 10px rgba(0,0,0,0.08);overflow:hidden;';
 
   return `
     <!-- HALAMAN 1: SURAT DINAS -->
     <div style="${pageBox}">
-      <img src="https://lh3.googleusercontent.com/d/1fH8Ib574OxSzUFuxcR1FTFh4Ie9qWd3c" style="height:44px;margin-bottom:10px;" />
+      <img src="https://lh3.googleusercontent.com/d/1fH8Ib574OxSzUFuxcR1FTFh4Ie9qWd3c" style="height:62px;margin-bottom:10px;" />
       <div style="margin-bottom:10px;">${tglSurat}</div>
       <table style="width:100%;border-collapse:collapse;margin-bottom:12px;">
         <tr><td style="width:80px;vertical-align:top;">Nomor</td><td style="width:12px;vertical-align:top;">:</td><td>${nomorSurat}</td></tr>
@@ -3917,15 +3930,21 @@ function buildSuratDinasHtml() {
       <ol style="list-style-type:decimal;margin:0 0 14px 22px;padding:0;">
         <li><strong>Skor Kepatuhan SLS atau Closure Rate (Penyelesaian Kasus):</strong> Tercatat total ${total.toLocaleString('id-ID')} temuan dengan tingkat penyelesaian <strong>${closurePct}%</strong> (${closed.toLocaleString('id-ID')} selesai).</li>
       </ol>
-      <div style="margin-top:20px;font-size:8.5pt;color:#334155;line-height:1.35;">
-        <strong>PT Angkasa Pura Indonesia (Persero)</strong><br>
-        Kantor Cabang Bandar Udara Internasional I Gusti Ngurah Rai<br>
-        Gedung Wisti Sabha<br>
-        Jl. Airport Ngurah Rai, Tuban, Kuta, Badung, Bali, 80361, Indonesia<br>
-        Telp. : (+62361) 9351011 | www.injourneyairports.id<br>
-        <em style="font-size:7.5pt;color:#64748b;">Dokumen ini dikeluarkan dari Naskah Dinas InJourney Airports dan dinyatakan sah tanpa dibubuhi tanda tangan basah. Dalam hal verifikasi keabsahan dokumen dapat diakses pada https://nadia.injourneyairports.id/rd?code=A6DcyQf9og</em>
-      </div>
-    </div>
+      <div style="margin-top:24px;display:flex;justify-content:space-between;align-items:flex-end;">
+      <div style="font-size:8.5pt;color:#334155;line-height:1.35;">
+    <strong>PT Angkasa Pura Indonesia (Persero)</strong><br>
+    Kantor Cabang Bandar Udara Internasional I Gusti Ngurah Rai<br>
+    Gedung Wisti Sabha<br>
+    Jl. Airport Ngurah Rai, Tuban, Kuta, Badung, Bali, 80361, Indonesia<br>
+    Telp. : (+62361) 9351011 | www.injourneyairports.id
+  </div>
+  <svg width="95" height="95" viewBox="0 0 100 100" style="opacity:0.22;shrink:0;">
+    <path d="M50 48 C30 48 18 32 32 18 C46 4 50 26 50 48 Z" fill="#f87171"/>
+    <path d="M52 48 C52 26 56 4 70 18 C84 32 72 48 52 48 Z" fill="#2dd4bf"/>
+    <path d="M50 52 C50 74 46 96 32 82 C18 68 30 52 50 52 Z" fill="#fbbf24"/>
+    <path d="M52 52 C72 52 84 68 70 82 C56 96 52 74 52 52 Z" fill="#a3e635"/>
+  </svg>
+</div>
 
     <!-- HALAMAN 2: LANJUTAN POIN & TANDA TANGAN -->
     <div style="page-break-before:always;${pageBox}">
@@ -4029,24 +4048,16 @@ function cetakSuratDinas4Hal() {
     };
   </script>
 
-<section id="tabSurat" class="hidden space-y-5">
-  <div class="glass-panel rounded-2xl p-4 sm:p-5 space-y-4">
-    <div class="flex flex-wrap items-center justify-between gap-3">
+<section id="tabSurat" class="hidden">
+  <div class="flex flex-col lg:flex-row gap-4 items-start">
+    <!-- Filter Simpel di Kiri (Sticky, tidak ikut ke-scroll) -->
+    <div class="w-full lg:w-72 shrink-0 lg:sticky lg:top-4 glass-panel rounded-2xl p-4 space-y-3">
+      <h2 class="text-xs font-bold text-white uppercase tracking-wider">Filter Surat Dinas</h2>
       <div>
-        <h2 class="text-sm font-bold text-white">Cetak Surat Dinas &amp; Lampiran Evaluasi SLS (4 Halaman)</h2>
-        <p class="text-[11px] text-slate-400">Pilih vendor dan rentang tanggal, lalu periksa pratinjau sebelum mencetak PDF.</p>
-      </div>
-      <button onclick="cetakSuratDinas4Hal()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
-        Cetak PDF (4 Halaman)
-      </button>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-      <div>
-        <label class="block text-[10px] font-semibold text-slate-400 mb-1">Vendor Tujuan Surat</label>
+        <label class="block text-[10px] font-semibold text-slate-400 mb-1">Vendor Tujuan</label>
         <select id="sdVendor" onchange="renderSuratDinasPreview()" class="glass-input w-full px-3 py-2 rounded-xl text-xs">
-          <option value="N">CV NASYA KARYA PERDANA (Internasional)</option>
-          <option value="T">PT TETRA MEGA SATRIA (Domestik)</option>
+          <option value="N">CV NASYA KARYA PERDANA</option>
+          <option value="T">PT TETRA MEGA SATRIA</option>
         </select>
       </div>
       <div>
@@ -4060,15 +4071,28 @@ function cetakSuratDinas4Hal() {
       <div class="grid grid-cols-2 gap-2">
         <div>
           <label class="block text-[10px] font-semibold text-slate-400 mb-1">Dari Tanggal</label>
-          <input id="sdTglMulai" type="date" onchange="renderSuratDinasPreview()" class="glass-input w-full px-2 py-2 rounded-xl text-xs" />
+          <input id="sdTglMulai" type="date" onchange="renderSuratDinasPreview()" class="glass-input w-full px-2 py-1.5 rounded-xl text-[11px]" />
         </div>
         <div>
           <label class="block text-[10px] font-semibold text-slate-400 mb-1">Sampai Tanggal</label>
-          <input id="sdTglSelesai" type="date" onchange="renderSuratDinasPreview()" class="glass-input w-full px-2 py-2 rounded-xl text-xs" />
+          <input id="sdTglSelesai" type="date" onchange="renderSuratDinasPreview()" class="glass-input w-full px-2 py-1.5 rounded-xl text-[11px]" />
         </div>
       </div>
     </div>
+
+    <!-- Area A4 di Kanan (Bisa di-scroll) + Tombol Cetak PDF di Kanan Atas -->
+    <div class="flex-1 min-w-0 w-full glass-panel rounded-2xl p-4">
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+        <span class="text-xs font-bold text-slate-300">Pratinjau Dokumen A4</span>
+        <button onclick="cetakSuratDinas4Hal()" class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
+          Cetak PDF
+        </button>
+      </div>
+      <div id="suratDinasPreviewBody" class="max-h-[78vh] overflow-y-auto space-y-5 pr-1"></div>
+    </div>
   </div>
+</section>
+</div>
 
   <!-- Pratinjau 4 Halaman -->
   <div id="suratDinasPreviewBody" class="space-y-6"></div>
