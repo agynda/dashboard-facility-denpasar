@@ -3942,8 +3942,7 @@ function buildSuratDinasHtml() {
           Jl. Airport Ngurah Rai, Tuban, Kuta, Badung, Bali, 80361, Indonesia<br>
           Telp. : (+62361) 9351011 | www.injourneyairports.id
         </div>
-        <img src="https://lh3.googleusercontent.com/d/14M13H75lEDGU91ExP8rcUSZ9C_5DVfOr/view?usp=sharing" style="width:135px;height:auto;opacity:0.25;shrink:0;" />
-      </div>
+        <img src="https://drive.google.com/thumbnail?id=14M13H75lEDGU91ExP8rcUSZ9C_5DVfOr&sz=w400" style="width:135px;height:auto;opacity:0.25;shrink:0;" />
     </div>
 
     <!-- HALAMAN 2: LANJUTAN POIN 3-5 & TANDA TANGAN -->
@@ -4047,58 +4046,53 @@ function cetakSuratDinas4Hal() {
     };
   </script>
 
-<section id="tabSurat" class="tab-pane hidden !mt-3">
-  <div class="flex flex-col lg:flex-row gap-4 items-start">
-    <!-- Filter Simpel di Kiri (Sticky, tidak ikut ke-scroll) -->
-    <div class="w-full lg:w-72 shrink-0 lg:sticky lg:top-4 glass-panel rounded-2xl p-4 space-y-3">
-      <h2 class="text-xs font-bold text-white uppercase tracking-wider">Filter Surat Dinas</h2>
-      <div>
-        <label class="block text-[10px] font-semibold text-slate-400 mb-1">Vendor Tujuan</label>
-        <select id="sdVendor" onchange="renderSuratDinasPreview()" class="glass-input w-full px-3 py-2 rounded-xl text-xs">
-          <option value="N">CV NASYA KARYA PERDANA</option>
-          <option value="T">PT TETRA MEGA SATRIA</option>
-        </select>
-      </div>
-      <div>
-        <label class="block text-[10px] font-semibold text-slate-400 mb-1">Nomor Surat</label>
-        <input id="sdNomorSurat" type="text" value="API.53772/TK.10/2026/DPS-B" oninput="renderSuratDinasPreview()" class="glass-input w-full px-3 py-2 rounded-xl text-xs" />
-      </div>
-      <div>
-        <label class="block text-[10px] font-semibold text-slate-400 mb-1">Kota &amp; Tanggal Surat</label>
-        <input id="sdTanggalSurat" type="text" value="Denpasar, 17 Desember 2026" oninput="renderSuratDinasPreview()" class="glass-input w-full px-3 py-2 rounded-xl text-xs" />
-      </div>
-      <div class="grid grid-cols-2 gap-2">
-        <div>
-          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Dari Tanggal</label>
-          <input id="sdTglMulai" type="date" onchange="renderSuratDinasPreview()" class="glass-input w-full px-2 py-1.5 rounded-xl text-[11px]" />
+    <section id="tabSurat" class="tab-pane hidden !mt-3">
+      <div class="flex flex-col lg:flex-row gap-4 items-start">
+        <!-- Filter Simpel di Kiri (Sticky, tidak ikut ke-scroll) -->
+        <div class="w-full lg:w-72 shrink-0 lg:sticky lg:top-4 glass-panel rounded-2xl p-4 space-y-3">
+          <h2 class="text-xs font-bold text-white uppercase tracking-wider">Filter Surat Dinas</h2>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 mb-1">Vendor Tujuan</label>
+            <select id="sdVendor" onchange="renderSuratDinasPreview()" class="glass-input w-full px-3 py-2 rounded-xl text-xs">
+              <option value="N">CV NASYA KARYA PERDANA</option>
+              <option value="T">PT TETRA MEGA SATRIA</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 mb-1">Nomor Surat</label>
+            <input id="sdNomorSurat" type="text" value="API.53772/TK.10/2026/DPS-B" oninput="renderSuratDinasPreview()" class="glass-input w-full px-3 py-2 rounded-xl text-xs" />
+          </div>
+          <div>
+            <label class="block text-[10px] font-semibold text-slate-400 mb-1">Kota &amp; Tanggal Surat</label>
+            <input id="sdTanggalSurat" type="text" value="Denpasar, 17 Desember 2026" oninput="renderSuratDinasPreview()" class="glass-input w-full px-3 py-2 rounded-xl text-xs" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Dari Tanggal</label>
+              <input id="sdTglMulai" type="date" onchange="renderSuratDinasPreview()" class="glass-input w-full px-2 py-1.5 rounded-xl text-[11px]" />
+            </div>
+            <div>
+              <label class="block text-[10px] font-semibold text-slate-400 mb-1">Sampai Tanggal</label>
+              <input id="sdTglSelesai" type="date" onchange="renderSuratDinasPreview()" class="glass-input w-full px-2 py-1.5 rounded-xl text-[11px]" />
+            </div>
+          </div>
         </div>
-        <div>
-          <label class="block text-[10px] font-semibold text-slate-400 mb-1">Sampai Tanggal</label>
-          <input id="sdTglSelesai" type="date" onchange="renderSuratDinasPreview()" class="glass-input w-full px-2 py-1.5 rounded-xl text-[11px]" />
+
+        <!-- Area A4 di Kanan (Bisa di-scroll) + Tombol Cetak PDF di Kanan Atas -->
+        <div class="flex-1 min-w-0 w-full glass-panel rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
+            <span class="text-xs font-bold text-slate-300">Pratinjau Dokumen A4</span>
+            <button onclick="cetakSuratDinas4Hal()" class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
+              Cetak PDF
+            </button>
+          </div>
+          <div id="suratDinasPreviewBody" class="max-h-[calc(100vh-140px)] overflow-y-auto space-y-5 pr-1"></div>
         </div>
       </div>
-    </div>
+    </section>
 
-    <!-- Area A4 di Kanan (Bisa di-scroll) + Tombol Cetak PDF di Kanan Atas -->
-    <div class="flex-1 min-w-0 w-full glass-panel rounded-2xl p-4">
-      <div class="flex items-center justify-between mb-3 pb-2 border-b border-white/10">
-        <span class="text-xs font-bold text-slate-300">Pratinjau Dokumen A4</span>
-        <button onclick="cetakSuratDinas4Hal()" class="px-4 py-1.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition cursor-pointer">
-          Cetak PDF
-        </button>
-      </div>
-      <div id="suratDinasPreviewBody" class="max-h-[calc(100vh-140px)] overflow-y-auto space-y-5 pr-1"></div>
-    </div>
+    </div> <!-- end Konten Utama Kanan -->
   </div>
-</section>
-</div>
-
-  <!-- Pratinjau 4 Halaman -->
-  <div id="suratDinasPreviewBody" class="space-y-6"></div>
-</section>
-  </div>
-</div>
   <div id="evaluasiPrintArea" class="hidden"></div>
 </body>
 </html>
-
