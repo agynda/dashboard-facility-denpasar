@@ -2553,7 +2553,7 @@
                 String(d.id || ''), d.penyebab_kebocoran || '', d.tindak_lanjut_kebocoran || ''
               ];
               });
-            if (syncText) syncText.innerText = 'Supabase Synced (' + liveRows.length + ')';
+            if (syncText) syncText.innerText = 'Live Synced (' + liveRows.length + ')';
             if (btn) btn.innerHTML = '<span>Tersinkron</span>';
             setTimeout(resetBtnHtml, 1500);
             applyFilters();
