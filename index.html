@@ -138,11 +138,14 @@
       .eval-page { page-break-after: always; padding: 10mm; background: #ffffff; color: #0f172a; font-size: 11px; line-height: 1.5; }
       .eval-page:last-child { page-break-after: auto; }
     }
-    @page { size: A4 portrait; margin: 10mm; }
-    body.print-evaluasi .a4-sheet {
-    box-shadow: none !important;
-     margin: 0 !important;
-    max-width: 100% !important;
+    @page { size: A4 portrait; margin: 12mm; }
+  body.print-evaluasi .a4-sheet {
+  box-shadow: none !important;
+  margin: 0 !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: auto !important;
+  padding: 0 !important;
 }
   </style>
 </head>
@@ -3891,66 +3894,71 @@ function buildSuratDinasHtml() {
   const matrixHtml = `<table style="width:100%;border-collapse:collapse;font-size:9.5px;"><thead><tr><th style="padding:6px 8px;border-bottom:1px solid #e2e8f0;text-align:left;color:#475569;font-weight:700;background:#f8fafc;">Indikator Kinerja</th>${thMonths}</tr></thead><tbody>${mkMatrixRow('Total Temuan Masuk', d => d.tot)}${mkMatrixRow('Temuan Close (Selesai)', d => d.cls)}${mkMatrixRow('Closure Rate (%)', d => `<span style="color:#059669;font-weight:700;">${d.tot ? ((d.cls/d.tot)*100).toFixed(1).replace('.',',') : '0,0'}%</span>`)}${mkMatrixRow('Kasus Overdue', d => `<span style="color:#e11d48;font-weight:700;">${d.ov}</span>`)}${mkMatrixRow('Rata-Rata Respon Awal', d => d.cntR ? (d.sumR/d.cntR).toFixed(1).replace('.',',') + ' mnt' : '-')}${mkMatrixRow('Mobilisasi Tepat Waktu', d => d.mobTot ? ((d.mobOk/d.mobTot)*100).toFixed(1).replace('.',',') + '%' : '-')}${mkMatrixRow('Rata-Rata Durasi Selesai', d => d.cntS ? (d.sumS/d.cntS).toFixed(1).replace('.',',') + ' jam' : '-')}</tbody></table>`;
 
   const cardStyle = 'border:1px solid #e2e8f0;border-radius:12px;padding:11px 13px;background:#ffffff;';
-  const pageBox = 'a4-sheet position:relative;background:#fff;color:#000;padding:24px 32px;font-family:\'Times New Roman\',serif;font-size:11pt;line-height:1.45;width:210mm;min-height:297mm;margin:0 auto 16px auto;box-shadow:0 2px 10px rgba(0,0,0,0.08);overflow:hidden;';
+  const pageBox = 'background:#fff;color:#000;padding:22px 30px;font-family:\'Times New Roman\',serif;font-size:10.5pt;line-height:1.45;width:210mm;min-height:277mm;margin:0 auto 16px auto;box-shadow:0 2px 10px rgba(0,0,0,0.08);display:flex;flex-direction:column;justify-content:space-between;text-align:justify;';
 
   return `
     <!-- HALAMAN 1: SURAT DINAS -->
-    <div style="${pageBox}">
-      <img src="https://lh3.googleusercontent.com/d/1fH8Ib574OxSzUFuxcR1FTFh4Ie9qWd3c" style="height:62px;margin-bottom:10px;" />
-      <div style="margin-bottom:10px;">${tglSurat}</div>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:12px;">
-        <tr><td style="width:80px;vertical-align:top;">Nomor</td><td style="width:12px;vertical-align:top;">:</td><td>${nomorSurat}</td></tr>
-        <tr><td style="vertical-align:top;">Lampiran</td><td style="vertical-align:top;">:</td><td>-</td></tr>
-        <tr><td style="vertical-align:top;">Perihal</td><td style="vertical-align:top;">:</td><td>PENYAMPAIAN PENILAIAN KINERJA VENDOR PEMELIHARAAN ${areaNama.toUpperCase()} TERHADAP PEMENUHAN SERVICE LEVEL STANDARD (SLS) BULAN ${periodeStr.toUpperCase()}</td></tr>
-      </table>
-      <div style="margin-bottom:12px;">Kepada Yth.<br>${vendorNama}<br>Di -<br>TEMPAT</div>
-      <p style="text-align:justify;margin-bottom:8px;">Mendasari Kontrak Pengadaan Barang dan/atau Jasa nomor PJJ.DPS.GMD.0334/PL.02/2026 tanggal 04 September 2026 Pekerjaan Kontrak Payung Perawatan, Perbaikan Fasilitas Bangunan, Toilet dan Kebocoran di ${areaNama} di Bandar Udara I Gusti Ngurah Rai - Bali.</p>
-      <p style="margin-bottom:4px;">Sehubungan dengan hal tersebut di atas, bahwa sesuai dengan Kerangka Acuan Kerja (KAK) dalam Kontrak:</p>
-      <ol style="list-style-type:decimal;margin:0 0 10px 22px;padding:0;">
-        <li style="margin-bottom:3px;">Penyedia wajib melaksanakan setiap pekerjaan pemeliharaan dan/atau perbaikan terminal sesuai dengan Service Level Standard (SLS) yang telah ditetapkan oleh Pengguna Jasa.</li>
-        <li>Kepatuhan Penyedia terhadap SLS dievaluasi secara berkala (harian, mingguan, bulanan, dan/atau sewaktu-waktu) oleh Pengguna Jasa.</li>
-      </ol>
-      <p style="margin-bottom:8px;">Maka bersama ini kami sampaikan hasil evaluasi dan penilaian kami terhadap kinerja ${vendorShort} selaku Penyedia untuk bulan ${periodeStr} sebagai berikut:</p>
-      <table style="width:100%;border-collapse:collapse;margin-bottom:12px;font-size:10.5pt;">
-        <thead>
-          <tr style="font-weight:bold;text-align:center;">
-            <th style="border:1px solid #000;padding:5px;">NO</th>
-            <th style="border:1px solid #000;padding:5px;">BULAN</th>
-            <th style="border:1px solid #000;padding:5px;">SKOR KEPATUHAN SLS<br>(CLOSURE RATE)</th>
-            <th style="border:1px solid #000;padding:5px;">PENILAIAN</th>
-          </tr>
-        </thead>
-        <tbody>${tableRows}</tbody>
-      </table>
-      <p style="margin-bottom:4px;">Adapun catatan yang dapat menjadi evaluasi kinerja oleh Penyedia sebagai berikut:</p>
-      <ol style="list-style-type:decimal;margin:0 0 14px 22px;padding:0;">
-        <li><strong>Skor Kepatuhan SLS atau Closure Rate (Penyelesaian Kasus):</strong> Tercatat total ${total.toLocaleString('id-ID')} temuan dengan tingkat penyelesaian <strong>${closurePct}%</strong> (${closed.toLocaleString('id-ID')} selesai).</li>
-      </ol>
-      <div style="margin-top:24px;display:flex;justify-content:space-between;align-items:flex-end;">
-      <div style="font-size:8.5pt;color:#334155;line-height:1.35;">
-    <strong>PT Angkasa Pura Indonesia (Persero)</strong><br>
-    Kantor Cabang Bandar Udara Internasional I Gusti Ngurah Rai<br>
-    Gedung Wisti Sabha<br>
-    Jl. Airport Ngurah Rai, Tuban, Kuta, Badung, Bali, 80361, Indonesia<br>
-    Telp. : (+62361) 9351011 | www.injourneyairports.id
-  </div>
-  <svg width="95" height="95" viewBox="0 0 100 100" style="opacity:0.22;shrink:0;">
-    <path d="M50 48 C30 48 18 32 32 18 C46 4 50 26 50 48 Z" fill="#f87171"/>
-    <path d="M52 48 C52 26 56 4 70 18 C84 32 72 48 52 48 Z" fill="#2dd4bf"/>
-    <path d="M50 52 C50 74 46 96 32 82 C18 68 30 52 50 52 Z" fill="#fbbf24"/>
-    <path d="M52 52 C72 52 84 68 70 82 C56 96 52 74 52 52 Z" fill="#a3e635"/>
-  </svg>
-</div>
+    <div class="a4-sheet" style="${pageBox}">
+      <div>
+        <img src="https://lh3.googleusercontent.com/d/1fH8Ib574OxSzUFuxcR1FTFh4Ie9qWd3c" style="height:76px;margin-bottom:8px;" />
+        <div style="margin-bottom:8px;text-align:left;">${tglSurat}</div>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:10px;text-align:left;">
+          <tr><td style="width:80px;vertical-align:top;">Nomor</td><td style="width:12px;vertical-align:top;">:</td><td>${nomorSurat}</td></tr>
+          <tr><td style="vertical-align:top;">Lampiran</td><td style="vertical-align:top;">:</td><td>-</td></tr>
+          <tr><td style="vertical-align:top;">Perihal</td><td style="vertical-align:top;">:</td><td>PENYAMPAIAN PENILAIAN KINERJA VENDOR PEMELIHARAAN ${areaNama.toUpperCase()} TERHADAP PEMENUHAN SERVICE LEVEL STANDARD (SLS) BULAN ${periodeStr.toUpperCase()}</td></tr>
+        </table>
+        <div style="margin-bottom:10px;text-align:left;">Kepada Yth.<br>${vendorNama}<br>Di -<br>TEMPAT</div>
+        <p style="margin-bottom:6px;">Mendasari Kontrak Pengadaan Barang dan/atau Jasa nomor PJJ.DPS.GMD.0334/PL.02/2026 tanggal 04 September 2026 Pekerjaan Kontrak Payung Perawatan, Perbaikan Fasilitas Bangunan, Toilet dan Kebocoran di ${areaNama} di Bandar Udara I Gusti Ngurah Rai - Bali.</p>
+        <p style="margin-bottom:4px;">Sehubungan dengan hal tersebut di atas, bahwa sesuai dengan Kerangka Acuan Kerja (KAK) dalam Kontrak:</p>
+        <ol style="list-style-type:decimal;margin:0 0 8px 22px;padding:0;">
+          <li style="margin-bottom:2px;">Penyedia wajib melaksanakan setiap pekerjaan pemeliharaan dan/atau perbaikan terminal sesuai dengan Service Level Standard (SLS) yang telah ditetapkan oleh Pengguna Jasa.</li>
+          <li>Kepatuhan Penyedia terhadap SLS dievaluasi secara berkala (harian, mingguan, bulanan, dan/atau sewaktu-waktu) oleh Pengguna Jasa.</li>
+        </ol>
+        <p style="margin-bottom:6px;">Maka bersama ini kami sampaikan hasil evaluasi dan penilaian kami terhadap kinerja ${vendorShort} selaku Penyedia untuk bulan ${periodeStr} sebagai berikut:</p>
+        <table style="width:100%;border-collapse:collapse;margin-bottom:10px;font-size:10pt;">
+          <thead>
+            <tr style="font-weight:bold;text-align:center;">
+              <th style="border:1px solid #000;padding:4px;">NO</th>
+              <th style="border:1px solid #000;padding:4px;">BULAN</th>
+              <th style="border:1px solid #000;padding:4px;">SKOR KEPATUHAN SLS<br>(CLOSURE RATE)</th>
+              <th style="border:1px solid #000;padding:4px;">PENILAIAN</th>
+            </tr>
+          </thead>
+          <tbody>${tableRows}</tbody>
+        </table>
+        <p style="margin-bottom:4px;">Adapun catatan yang dapat menjadi evaluasi kinerja oleh Penyedia sebagai berikut:</p>
+        <ol style="list-style-type:decimal;margin:0 0 8px 22px;padding:0;">
+          <li style="margin-bottom:5px;"><strong>Skor Kepatuhan SLS atau Closure Rate (Penyelesaian Kasus):</strong> Tercatat total ${total.toLocaleString('id-ID')} temuan dengan tingkat penyelesaian <strong>${closurePct}%</strong> (${closed.toLocaleString('id-ID')} selesai).</li>
+          <li><strong>Jumlah Kasus Overdue:</strong> Terdapat <strong>${overdue.toLocaleString('id-ID')} kasus overdue</strong> melewati batas SLS, sehingga pengendalian antrean kasus aktif perlu mendapat perhatian prioritas.</li>
+        </ol>
+      </div>
 
-    <!-- HALAMAN 2: LANJUTAN POIN & TANDA TANGAN -->
-    <div style="page-break-before:always;${pageBox}">
-      <ol start="2" style="list-style-type:decimal;margin:0 0 14px 22px;padding:0;">
-        <li style="margin-bottom:8px;"><strong>Jumlah Kasus Overdue:</strong> Terdapat <strong>${overdue.toLocaleString('id-ID')} kasus overdue</strong> melewati batas SLS, sehingga pengendalian antrean kasus aktif perlu mendapat perhatian prioritas.</li>
+      <!-- Footer Paling Bawah + Watermark Bunga -->
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:flex-end;text-align:left;">
+        <div style="font-size:8.5pt;color:#334155;line-height:1.35;">
+          <strong>PT Angkasa Pura Indonesia (Persero)</strong><br>
+          Kantor Cabang Bandar Udara Internasional I Gusti Ngurah Rai<br>
+          Gedung Wisti Sabha<br>
+          Jl. Airport Ngurah Rai, Tuban, Kuta, Badung, Bali, 80361, Indonesia<br>
+          Telp. : (+62361) 9351011 | www.injourneyairports.id
+        </div>
+        <svg width="130" height="130" viewBox="0 0 100 100" style="opacity:0.25;shrink:0;">
+          <path d="M50 5 C28 5 5 28 5 50 C25 50 42 35 50 5 Z" fill="#ef6b5b"/>
+          <path d="M50 5 C72 5 95 28 95 50 C75 50 58 35 50 5 Z" fill="#46c3cc"/>
+          <path d="M50 95 C28 95 5 72 5 50 C25 50 42 65 50 95 Z" fill="#f7b544"/>
+          <path d="M50 95 C72 95 95 72 95 50 C75 50 58 65 50 95 Z" fill="#9bc53d"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- HALAMAN 2: LANJUTAN POIN 3-5 & TANDA TANGAN -->
+    <div class="a4-sheet" style="page-break-before:always;${pageBox}justify-content:flex-start;">
+      <ol start="3" style="list-style-type:decimal;margin:0 0 14px 22px;padding:0;">
         <li style="margin-bottom:8px;"><strong>Kecepatan Respon:</strong> Waktu respons awal rata-rata tercatat <strong>${avgResp} menit</strong>.</li>
         <li style="margin-bottom:8px;"><strong>Mobilisasi &amp; Durasi Selesai:</strong> Mobilisasi tepat waktu tercatat <strong>${mobPct}%</strong> dengan rata-rata waktu penyelesaian <strong>${avgSel} jam</strong>.</li>
         <li><strong>Keterlambatan / Overdue (Aging):</strong> Distribusi umur keterlambatan terdiri dari <strong>${ov1_3} kasus</strong> (1–3 hari), <strong>${ov4_7} kasus</strong> (4–7 hari), dan <strong>${ov7p} kasus</strong> (&gt; 7 hari).</li>
       </ol>
-      <p style="text-align:justify;margin-bottom:10px;">Demikian catatan penilaian dan evaluasi kinerja periode ${periodeStr} ini kami sampaikan untuk segera ditindaklanjuti oleh ${vendorShort}. Kami harapkan Penyedia segera menyelesaikan sisa temuan yang ada, menekan jumlah kasus overdue (&gt; 7 hari), serta menjaga kecepatan respon, mobilisasi, dan penyelesaian agar kepatuhan SLS kembali optimal pada periode berikutnya.</p>
+      <p style="margin-bottom:10px;">Demikian catatan penilaian dan evaluasi kinerja periode ${periodeStr} ini kami sampaikan untuk segera ditindaklanjuti oleh ${vendorShort}. Kami harapkan Penyedia segera menyelesaikan sisa temuan yang ada, menekan jumlah kasus overdue (&gt; 7 hari), serta menjaga kecepatan respon, mobilisasi, dan penyelesaian agar kepatuhan SLS kembali optimal pada periode berikutnya.</p>
       <p style="margin-bottom:24px;">Atas perhatian dan kerjasamanya diucapkan terima kasih.</p>
       <div style="width:240px;text-align:center;line-height:1.35;">
         DEPUTY GENERAL MANAGER<br>AIRPORT FACILITY,<br>EQUIPMENT, &amp; TECHNOLOGY<br>SERVICES,
@@ -4044,7 +4052,7 @@ function cetakSuratDinas4Hal() {
     };
   </script>
 
-<section id="tabSurat" class="hidden">
+<section id="tabSurat" class="tab-pane hidden">
   <div class="flex flex-col lg:flex-row gap-4 items-start">
     <!-- Filter Simpel di Kiri (Sticky, tidak ikut ke-scroll) -->
     <div class="w-full lg:w-72 shrink-0 lg:sticky lg:top-4 glass-panel rounded-2xl p-4 space-y-3">
@@ -4084,7 +4092,7 @@ function cetakSuratDinas4Hal() {
           Cetak PDF
         </button>
       </div>
-      <div id="suratDinasPreviewBody" class="max-h-[78vh] overflow-y-auto space-y-5 pr-1"></div>
+      <div id="suratDinasPreviewBody" class="max-h-[calc(100vh-180px)] overflow-y-auto space-y-5 pr-1"></div>
     </div>
   </div>
 </section>
