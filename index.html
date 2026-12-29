@@ -3911,7 +3911,7 @@ function buildSuratDinasHtml() {
       pts.push({ x: cx, y: padT + ch - (rate / 100) * ch, rate: rate.toFixed(1).replace('.', ',') + '%' });
     });
     if (pts.length > 1) svg += `<polyline fill="none" stroke="#f59e0b" stroke-width="2" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}"/>`;
-    pts.forEach(p => { svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/><text x="${px}" y="${py - 12}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309" paint-order="stroke" stroke="#ffffff" stroke-width="3">${pctStr}</text>`; });
+    pts.forEach(p => { svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/><text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309" paint-order="stroke" stroke="#ffffff" stroke-width="3">${p.rate}</text>`; });
     return svg + `</svg>`;
   })();
 
