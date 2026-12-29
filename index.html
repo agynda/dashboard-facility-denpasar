@@ -1492,26 +1492,22 @@
     const pctNum = (num, den) => (den > 0 ? parseFloat(((num / den) * 100).toFixed(1)) : 0);
     const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    function switchTab(paneId, btnEl) {
+       function switchTab(paneId, btnEl) {
       document.querySelectorAll('.tab-pane').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(paneId);
       if (target) target.classList.remove('hidden');
+
+      const hideTop = (paneId === 'tabDaily' || paneId === 'tabAction' || paneId === 'tabUpdate' || paneId === 'tabInput' || paneId === 'tabSurat');
       const fSec = document.getElementById('mainFilterSection');
       const kSec = document.getElementById('mainKpiSection');
-      if (fSec) fSec.classList.toggle('hidden', paneId === 'tabDaily' || paneId === 'tabAction' || paneId === 'tabUpdate' || paneId === 'tabInput');
-      if (kSec) kSec.classList.toggle('hidden', paneId === 'tabDaily' || paneId === 'tabAction' || paneId === 'tabUpdate' || paneId === 'tabInput');
+      if (fSec) fSec.classList.toggle('hidden', hideTop);
+      if (kSec) kSec.classList.toggle('hidden', hideTop);
 
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.classList.remove('active', 'text-white');
         b.classList.add('text-slate-400');
-    
-      const isSurat = tabId === 'tabSurat';
-      document.querySelectorAll('section.glass-panel, #kpiCardsGrid').forEach(el => {
-      if (el.closest('#tabSurat')) return;
-      if (el.id === 'filterSection' || el.innerText.includes('Filter Evaluasi Kinerja') || el.innerText.includes('Total Temuan Fasilitas')) {
-      el.classList.toggle('hidden', isSurat);
-      }
       });
+
       if (btnEl) {
         btnEl.classList.add('active', 'text-white');
         btnEl.classList.remove('text-slate-400');
