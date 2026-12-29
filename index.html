@@ -412,7 +412,7 @@
       <div class="flex flex-col lg:flex-row gap-4 items-start">
         <!-- Filter Simpel di Kiri (Sticky, tidak ikut ke-scroll) -->
         <div class="w-full lg:w-72 shrink-0 lg:sticky lg:top-4 glass-panel rounded-2xl p-4 space-y-3">
-          <h2 class="text-xs font-bold text-white uppercase tracking-wider">Filter Surat Dinas</h2>
+          <h2 class="text-xs font-bold text-white uppercase tracking-wider">Filter Isi Surat</h2>
           <div>
             <label class="block text-[10px] font-semibold text-slate-400 mb-1">Vendor Tujuan</label>
             <select id="sdVendor" onchange="renderSuratDinasPreview()" class="glass-input w-full px-3 py-2 rounded-xl text-xs">
@@ -3911,7 +3911,7 @@ function buildSuratDinasHtml() {
       pts.push({ x: cx, y: padT + ch - (rate / 100) * ch, rate: rate.toFixed(1).replace('.', ',') + '%' });
     });
     if (pts.length > 1) svg += `<polyline fill="none" stroke="#f59e0b" stroke-width="2" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}"/>`;
-    pts.forEach(p => { svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/><text x="${p.x}" y="${p.y - 6}" text-anchor="middle" font-size="8" font-weight="700" fill="#b45309">${p.rate}</text>`; });
+    pts.forEach(p => { svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/><text x="${px}" y="${py - 12}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309" paint-order="stroke" stroke="#ffffff" stroke-width="3">${pctStr}</text>`; });
     return svg + `</svg>`;
   })();
 
@@ -3940,12 +3940,12 @@ function buildSuratDinasHtml() {
     return `
     <!-- HALAMAN 1: GRAFIK 1, 2 & PROPORSI -->
     <div class="a4-sheet" style="padding:16px 20px;font-family:'Plus Jakarta Sans',sans-serif;color:#0f172a;background:#ffffff;max-width:794px;margin:0 auto 20px auto;box-shadow:0 2px 10px rgba(0,0,0,0.08);">
-      <div style="${cardStyle}padding:11px 15px;margin-bottom:10px;border-bottom:3px solid ${themeColor};">
+      <div style="${cardStyle}padding:11px 15px;margin-bottom:10px;border-bottom:1.5px solid #0f172a;">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;">
-          <div>
-            <div style="font-size:8.5px;font-weight:700;color:${themeColor};text-transform:uppercase;">Bandara Internasional I Gusti Ngurah Rai • inJourney AIRPORTS</div>
-            <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:2px;">Laporan Capaian Kinerja Service Level Standard (SLS)</div>
-          </div>
+        <div>
+      <div style="font-size:8.5px;font-weight:700;color:#475569;text-transform:uppercase;">Bandara Internasional I Gusti Ngurah Rai • inJourney AIRPORTS</div>
+        <div style="font-size:15px;font-weight:800;color:#0f172a;margin-top:2px;">Laporan Capaian Kinerja Service Level Standard (SLS)</div>
+        </div>
           <div style="text-align:right;font-size:9px;color:#64748b;">
             <div><strong>${vendorShort}</strong></div>
             <div>${areaNama} • ${periodeStr}</div>
