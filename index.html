@@ -472,11 +472,15 @@
               class="ml-1 px-2.5 py-0.5 rounded-md bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 font-medium transition-colors cursor-pointer">
               Reset
             </button>
+            <button type="button" id="toggleFilterBtn" onclick="toggleMainFilter()"
+              class="ml-1 px-2.5 py-0.5 rounded-md bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10 font-medium transition-colors cursor-pointer">
+              Tampilkan Filter ▼
+            </button>
           </div>
 
         </div>
 
-
+        <div id="mainFilterBody" class="hidden space-y-3">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           <div class="space-y-1">
             <label for="filterBulan" class="text-[11px] font-medium text-slate-300 block">1. Bulan Evaluasi</label>
@@ -560,6 +564,7 @@
             Reset Tanggal
           </button>
           <span class="text-[11px] text-slate-400 self-center">Pilih rentang tanggal spesifik (opsional)</span>
+        </div>
         </div>
 
       </section>
@@ -2995,14 +3000,32 @@
       }
     }
 
+    function toggleMainFilter() {
+      const body = document.getElementById('mainFilterBody');
+      const btn = document.getElementById('toggleFilterBtn');
+      if (!body || !btn) return;
+      const isHidden = body.classList.toggle('hidden');
+      btn.textContent = isHidden ? 'Tampilkan Filter ▼' : 'Sembunyikan Filter ▲';
+    }
+
+    function setKpiLoading(isLoading) {
+      const kpi = document.getElementById('mainKpiSection');
+      if (kpi) {
+        kpi.classList.toggle('animate-pulse', isLoading);
+        kpi.classList.toggle('opacity-60', isLoading);
+      }
+    }
+
     function loadLiveMetrics() {
       const btn = document.getElementById('refreshBtn');
       const syncText = document.getElementById('liveSyncText');
+      setKpiLoading(true);
       const resetBtnHtml = () => {
+        setKpiLoading(false);
         if (btn) btn.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Sinkronkan Data</span>';
       };
 
-      if (btn) btn.innerHTML = '<span>Menyinkronkan...</span>';
+      if (btn) btn.innerHTML = '<svg class="w-3.5 h-3.5 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg> <span>Menyinkronkan...</span>';
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
