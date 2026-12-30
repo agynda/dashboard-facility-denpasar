@@ -4419,7 +4419,7 @@
           pts.push({ x: cx, y: padT + ch - (rate / 100) * ch, rate: rate.toFixed(1).replace('.', ',') + '%' });
         });
         if (pts.length > 1) svg += `<polyline fill="none" stroke="#f59e0b" stroke-width="2" points="${pts.map(p => `${p.x},${p.y}`).join(' ')}"/>`;
-        pts.forEach(p => { svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/><text x="${p.x}" y="${p.y - 12}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309" paint-order="stroke" stroke="#ffffff" stroke-width="3">${p.rate}</text>`; });
+        pts.forEach(p => { svg += `<circle cx="${p.x}" cy="${p.y}" r="3.5" fill="#f59e0b" stroke="#fff" stroke-width="1.5"/><text x="${p.x}" y="${Math.max(10, p.y - 16)}" text-anchor="middle" font-size="8.5" font-weight="700" fill="#b45309" paint-order="stroke" stroke="#ffffff" stroke-width="3">${p.rate}</text>`; });
         return svg + `</svg>`;
       })();
 
@@ -4474,7 +4474,7 @@
           <div style="font-size:8.5px;color:#64748b;">&#9632; <span style="color:#38bdf8;">Masuk</span> &nbsp; &#9632; <span style="color:#10b981;">Close</span> &nbsp; &#9679; <span style="color:#f59e0b;">Closure %</span></div>
         </div>
         ${g1Svg}
-        <div style="background:#f8fafc;border-left:3px solid ${themeColor};padding:6px 9px;font-size:8.5px;color:#334155;margin-top:4px;line-height:1.45;">
+        <div style="font-size:8.8px;color:#334155;margin-top:6px;line-height:1.45;">
           <strong>Catatan Grafik 1:</strong> Total <strong>${total.toLocaleString('id-ID')}</strong> temuan masuk dengan <strong>${closed.toLocaleString('id-ID')}</strong> kasus selesai (<strong>${closurePct}%</strong>) dan <strong>${openCnt.toLocaleString('id-ID')}</strong> kasus masih aktif/pending.
         </div>
       </div>
@@ -4485,7 +4485,7 @@
           <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;text-align:center;">Tren Overdue per Bulan</div>${g2aSvg}</div>
           <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;text-align:center;">Distribusi Umur Keterlambatan</div>${g2bSvg}</div>
         </div>
-        <div style="background:#fef2f2;border-left:3px solid #f43f5e;padding:6px 9px;font-size:8.5px;color:#7f1d1d;margin-top:6px;line-height:1.45;">
+        <div style="font-size:8.8px;color:#334155;margin-top:6px;line-height:1.45;">
           <strong>Catatan Grafik 2:</strong> Terdapat <strong>${overdue.toLocaleString('id-ID')} kasus overdue</strong> melewati batas SLS, terdiri dari <strong>${ov1_3} kasus</strong> (1–3 hari), <strong>${ov4_7} kasus</strong> (4–7 hari), dan <strong>${ov7p} kasus</strong> (&gt; 7 hari) yang memerlukan eskalasi percepatan penyelesaian.
         </div>
       </div>
@@ -4505,7 +4505,7 @@
           <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;color:#0d9488;text-align:center;">Mobilisasi Tepat (%)</div>${g3bSvg}</div>
           <div style="background:#f8fafc;border-radius:8px;padding:7px;"><div style="font-size:8.5px;font-weight:700;color:#4338ca;text-align:center;">Durasi Selesai (Jam)</div>${g3cSvg}</div>
         </div>
-        <div style="background:#f8fafc;border-left:3px solid #0ea5e9;padding:6px 9px;font-size:8.5px;color:#334155;margin-top:6px;line-height:1.45;">
+        <div style="font-size:8.8px;color:#334155;margin-top:6px;line-height:1.45;">
           <strong>Catatan Grafik 3:</strong> Rata-rata kecepatan respon awal tercatat <strong>${avgResp} menit</strong>, ketepatan mobilisasi lapangan <strong>${mobPct}%</strong>, dan rata-rata durasi penyelesaian pekerjaan <strong>${avgSel} jam</strong>.
         </div>
       </div>
@@ -4517,9 +4517,9 @@
         <div style="${cardStyle}"><div style="font-size:10px;font-weight:700;margin-bottom:6px;">Kelengkapan Dokumentasi Lapangan</div>${dokHtml}</div>
       </div>
 
-      <div style="background:#fffbeb;border:1px solid #fde68a;border-left:4px solid #f59e0b;border-radius:10px;padding:10px 14px;">
-        <div style="font-size:9.5px;font-weight:700;color:#92400e;margin-bottom:4px;">Ringkasan Fokus Tindak Lanjut (${vendorShort}):</div>
-        <ul style="margin:0;padding-left:16px;font-size:8.8px;color:#78350f;line-height:1.5;">
+      <div style="padding:6px 2px;">
+        <div style="font-size:9.5px;font-weight:700;color:#0f172a;margin-bottom:4px;">Ringkasan Fokus Tindak Lanjut (${vendorShort}):</div>
+        <ul style="margin:0;padding-left:16px;font-size:8.8px;color:#334155;line-height:1.5;">
           <li><strong>Prioritas Penyelesaian Overdue:</strong> Segera menuntaskan <strong>${overdue.toLocaleString('id-ID')} kasus overdue</strong>, khususnya <strong>${ov7p} kasus</strong> dengan keterlambatan &gt; 7 hari di area ${areaNama}.</li>
           <li><strong>Kecepatan Respon &amp; Mobilisasi:</strong> Pertahankan respon awal (${avgResp} menit) dan tingkatkan ketepatan mobilisasi (${mobPct}%) agar durasi penyelesaian (${avgSel} jam) tetap terjaga.</li>
           <li><strong>Kelengkapan Dokumentasi:</strong> Pastikan seluruh pekerjaan dilengkapi foto <em>Before–Progres–After</em> (saat ini lengkap ${dokAll.toLocaleString('id-ID')} dari ${total.toLocaleString('id-ID')} kasus).</li>
