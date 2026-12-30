@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -4735,13 +4735,11 @@
     gqs.addEventListener('keydown', function(e) {
       if (e.key === 'Enter') {
         const q = gqs.value.trim();
-        const updBtn = document.querySelectorAll('aside nav button')[6];
-        if (typeof switchTab === 'function' && updBtn) switchTab('tabUpdate', updBtn);
+        const updBtn = document.querySelector('aside nav button[onclick*="tabUpdate"]');
+        if (typeof switchTab === 'function') switchTab('tabUpdate', updBtn);
         const updSearch = document.getElementById('updSearch');
-        if (updSearch) {
-          updSearch.value = q;
-          if (typeof renderUpdateList === 'function') renderUpdateList();
-        }
+        if (updSearch) updSearch.value = q;
+        if (typeof renderUpdateList === 'function') renderUpdateList();
       }
     });
   }
