@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -4561,8 +4561,33 @@
     const now = Date.now();
     if (now - lastSwipe < 600) return;
     lastSwipe = now;
+    const tabSurat = document.getElementById('tabSurat');
+    const tabOps = document.getElementById('tabOps');
     const homeBtn = document.querySelector('aside nav button');
-    if (typeof switchTab === 'function') switchTab('tabOps', homeBtn);
+    if (tabSurat) {
+      tabSurat.style.transition = 'transform 180ms ease, opacity 180ms ease';
+      tabSurat.style.transform = 'translateX(24px)';
+      tabSurat.style.opacity = '0';
+    }
+    setTimeout(() => {
+      if (tabSurat) {
+        tabSurat.style.transition = '';
+        tabSurat.style.transform = '';
+        tabSurat.style.opacity = '';
+      }
+      if (typeof switchTab === 'function') switchTab('tabOps', homeBtn);
+      if (tabOps) {
+        tabOps.style.transition = 'none';
+        tabOps.style.transform = 'translateX(-16px)';
+        tabOps.style.opacity = '0';
+        requestAnimationFrame(() => {
+          tabOps.style.transition = 'transform 220ms ease, opacity 220ms ease';
+          tabOps.style.transform = 'translateX(0)';
+          tabOps.style.opacity = '1';
+          setTimeout(() => { tabOps.style.transition = ''; tabOps.style.transform = ''; tabOps.style.opacity = ''; }, 240);
+        });
+      }
+    }, 180);
   }
   window.addEventListener('wheel', function(e) {
     const tabSurat = document.getElementById('tabSurat');
