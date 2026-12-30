@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 
 <head>
@@ -427,11 +427,6 @@
             </button>
             <button id="headerCetakPdfBtn" onclick="switchTab('tabSurat', null); renderSuratDinasPreview();"
               class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-[11px] transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z">
-                </path>
-              </svg>
               <span>Cetak PDF</span>
             </button>
           </div>
@@ -513,8 +508,8 @@
               <select id="filterVendor" onchange="applyFilters()"
                 class="glass-input w-full text-xs font-medium rounded-lg px-3 py-2 cursor-pointer">
                 <option value="ALL">Semua Vendor (Bandara General)</option>
-                <option value="NASYA">PT Nasya (Terminal Internasional)</option>
-                <option value="TETRA">PT Tetramega (Terminal Domestik)</option>
+                <option value="NASYA">CV. Nasya Karya Perdana (Terminal Internasional)</option>
+                <option value="TETRA">PT. Tetramega Satria (Terminal Domestik)</option>
               </select>
             </div>
 
@@ -737,11 +732,11 @@
           </div>
 
 
-          <!-- 2. Status Pekerjaan PT Nasya -->
+          <!-- 2. Status Pekerjaan CV. Nasya Karya Perdana -->
           <div class="glass-panel p-5 rounded-2xl">
             <div class="flex items-start justify-between gap-2 pb-3 mb-4 border-b border-white/10">
               <div>
-                <h3 class="text-sm font-semibold text-white">Status Pekerjaan PT Nasya</h3>
+                <h3 class="text-sm font-semibold text-white">Status Pekerjaan CV. Nasya Karya Perdana</h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">Terminal Internasional</p>
               </div>
 
@@ -804,11 +799,11 @@
           </div>
 
 
-          <!-- 3. Status Pekerjaan PT Tetramega -->
+          <!-- 3. Status Pekerjaan PT. Tetramega Satria -->
           <div class="glass-panel p-5 rounded-2xl">
             <div class="flex items-start justify-between gap-2 pb-3 mb-4 border-b border-white/10">
               <div>
-                <h3 class="text-sm font-semibold text-white">Status Pekerjaan PT Tetramega</h3>
+                <h3 class="text-sm font-semibold text-white">Status Pekerjaan PT. Tetramega Satria</h3>
                 <p class="text-[11px] text-slate-400 mt-0.5">Terminal Domestik</p>
               </div>
 
@@ -899,7 +894,7 @@
                 </svg>
                 <div class="absolute text-center">
                   <span id="donutNasyaPct" class="text-2xl font-bold text-white block">71,5%</span>
-                  <span class="text-[10px] text-slate-400 font-medium">PT Nasya</span>
+                  <span class="text-[10px] text-slate-400 font-medium">CV. Nasya Karya Perdana</span>
                 </div>
 
               </div>
@@ -909,7 +904,7 @@
                 <div class="p-3 rounded-xl glass-sub flex items-center justify-between">
                   <div>
                     <div class="flex items-center gap-2 text-xs font-semibold text-white"><span
-                        class="w-2.5 h-2.5 rounded-full bg-teal-400"></span> PT Nasya</div>
+                        class="w-2.5 h-2.5 rounded-full bg-teal-400"></span> CV. Nasya Karya Perdana</div>
                     <div class="text-[11px] text-slate-400 mt-0.5">Terminal Internasional</div>
                   </div>
 
@@ -919,7 +914,7 @@
                 <div class="p-3 rounded-xl glass-sub flex items-center justify-between">
                   <div>
                     <div class="flex items-center gap-2 text-xs font-semibold text-white"><span
-                        class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> PT Tetramega</div>
+                        class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> PT. Tetramega Satria</div>
                     <div class="text-[11px] text-slate-400 mt-0.5">Terminal Domestik</div>
                   </div>
 
@@ -1085,7 +1080,7 @@
             <div class="pb-3 mb-3 border-b border-white/10 flex items-start justify-between gap-2">
               <div>
                 <h3 class="text-sm font-semibold text-white">Rapor Kepatuhan SLS Vendor</h3>
-                <p class="text-[11px] text-slate-400 mt-0.5">Komparasi proporsi penyelesaian PT Nasya vs PT Tetramega
+                <p class="text-[11px] text-slate-400 mt-0.5">Komparasi proporsi penyelesaian CV. Nasya Karya Perdana vs PT. Tetramega Satria
                 </p>
               </div>
 
@@ -2078,7 +2073,7 @@
 
       if (cardNum === 5) {
         title = '5. Rapor Kepatuhan SLS Vendor';
-        desc = 'Perbandingan status penyelesaian, overdue, dan rata-rata waktu respon PT Nasya vs PT Tetramega.';
+        desc = 'Perbandingan status penyelesaian, overdue, dan rata-rata waktu respon CV. Nasya Karya Perdana vs PT. Tetramega Satria.';
         const sumV = (vk) => {
           const r = rows.filter(x => x[3] === vk);
           const c = r.filter(x => x[4] === 'C').length, o = r.filter(x => x[4] === 'O').length, p = r.filter(x => x[4] === 'P').length, ov = r.filter(x => x[5] === 1 && x[4] !== 'C').length;
@@ -2089,8 +2084,8 @@
         const nS = sumV('N'), tS = sumV('T');
         html = infoBox('Menampilkan total beban temuan masing-masing vendor beserta rasio penyelesaian (Closure Rate) dan kecepatan respon rata-rata.') +
           mkTable(['Vendor', 'Total', 'Close', 'Open', 'Onprogres', 'Overdue', 'Closure Rate', 'Rata2 Respon'], [
-            '<tr><td class="py-2 px-3 font-semibold text-white">PT Nasya (Internasional)</td><td class="py-2 px-3">' + nS[0] + '</td><td class="py-2 px-3 text-emerald-300">' + nS[1] + '</td><td class="py-2 px-3 text-rose-300">' + nS[2] + '</td><td class="py-2 px-3 text-amber-300">' + nS[3] + '</td><td class="py-2 px-3 text-rose-300">' + nS[4] + '</td><td class="py-2 px-3 font-semibold">' + nS[5] + '</td><td class="py-2 px-3">' + nS[6] + '</td></tr>',
-            '<tr><td class="py-2 px-3 font-semibold text-white">PT Tetramega (Domestik)</td><td class="py-2 px-3">' + tS[0] + '</td><td class="py-2 px-3 text-emerald-300">' + tS[1] + '</td><td class="py-2 px-3 text-rose-300">' + tS[2] + '</td><td class="py-2 px-3 text-amber-300">' + tS[3] + '</td><td class="py-2 px-3 text-rose-300">' + tS[4] + '</td><td class="py-2 px-3 font-semibold">' + tS[5] + '</td><td class="py-2 px-3">' + tS[6] + '</td></tr>'
+            '<tr><td class="py-2 px-3 font-semibold text-white">CV. Nasya Karya Perdana (Internasional)</td><td class="py-2 px-3">' + nS[0] + '</td><td class="py-2 px-3 text-emerald-300">' + nS[1] + '</td><td class="py-2 px-3 text-rose-300">' + nS[2] + '</td><td class="py-2 px-3 text-amber-300">' + nS[3] + '</td><td class="py-2 px-3 text-rose-300">' + nS[4] + '</td><td class="py-2 px-3 font-semibold">' + nS[5] + '</td><td class="py-2 px-3">' + nS[6] + '</td></tr>',
+            '<tr><td class="py-2 px-3 font-semibold text-white">PT. Tetramega Satria (Domestik)</td><td class="py-2 px-3">' + tS[0] + '</td><td class="py-2 px-3 text-emerald-300">' + tS[1] + '</td><td class="py-2 px-3 text-rose-300">' + tS[2] + '</td><td class="py-2 px-3 text-amber-300">' + tS[3] + '</td><td class="py-2 px-3 text-rose-300">' + tS[4] + '</td><td class="py-2 px-3 font-semibold">' + tS[5] + '</td><td class="py-2 px-3">' + tS[6] + '</td></tr>'
           ]);
       } else if (cardNum === 6) {
         title = '6. Tren Temuan Masuk vs Selesai';
@@ -2130,8 +2125,8 @@
           const ov = sub.filter(r => r[5] === 1 && r[4] !== 'C').length;
           return '<tr><td class="py-2 px-3 font-semibold text-white">' + lgNames[lk] + '</td><td class="py-2 px-3">' + sub.length + '</td><td class="py-2 px-3 text-emerald-300">' + fmtPct(nC + tC, sub.length) + '</td><td class="py-2 px-3">' + fmtPct(nC, nSub.length) + ' (' + nC + '/' + nSub.length + ')</td><td class="py-2 px-3">' + fmtPct(tC, tSub.length) + ' (' + tC + '/' + tSub.length + ')</td><td class="py-2 px-3 text-rose-300">' + ov + '</td></tr>';
         });
-        html = infoBox('Membandingkan performa penyelesaian tiap lingkup pekerjaan antara PT Nasya (Internasional) dan PT Tetramega (Domestik).') +
-          mkTable(['Lingkup Pekerjaan', 'Total', 'Closure Gabungan', 'PT Nasya', 'PT Tetramega', 'Overdue'], lRows);
+        html = infoBox('Membandingkan performa penyelesaian tiap lingkup pekerjaan antara CV. Nasya Karya Perdana (Internasional) dan PT. Tetramega Satria (Domestik).') +
+          mkTable(['Lingkup Pekerjaan', 'Total', 'Closure Gabungan', 'CV. Nasya Karya Perdana', 'PT. Tetramega Satria', 'Overdue'], lRows);
       } else if (cardNum === 9) {
         title = '9. Kepatuhan Berdasarkan Kategori SLS';
         desc = 'Penjelasan target durasi kontrak untuk Kategori A (1x24j), B (3x24j), dan C (7x24j).';
@@ -2182,8 +2177,8 @@
         const nG = stg('N'), tG = stg('T');
         html = infoBox('Mengukur kepatuhan di setiap gerbang proses: <strong>1. Respon Awal</strong> (&lt;30 mnt), <strong>2. Mobilisasi Lapangan</strong>, dan <strong>3. Penyelesaian Akhir</strong>.') +
           mkTable(['Vendor', 'Respon Tepat Waktu', 'Mobilisasi Tepat Waktu', 'Closure Rate', 'Rata2 Respon', 'Rata2 Selesai'], [
-            '<tr><td class="py-2 px-3 font-semibold text-white">PT Nasya</td><td class="py-2 px-3">' + nG.rP + '</td><td class="py-2 px-3">' + nG.mP + '</td><td class="py-2 px-3 text-emerald-300">' + nG.cP + '</td><td class="py-2 px-3">' + nG.avgR + '</td><td class="py-2 px-3">' + nG.avgS + '</td></tr>',
-            '<tr><td class="py-2 px-3 font-semibold text-white">PT Tetramega</td><td class="py-2 px-3">' + tG.rP + '</td><td class="py-2 px-3">' + tG.mP + '</td><td class="py-2 px-3 text-emerald-300">' + tG.cP + '</td><td class="py-2 px-3">' + tG.avgR + '</td><td class="py-2 px-3">' + tG.avgS + '</td></tr>'
+            '<tr><td class="py-2 px-3 font-semibold text-white">CV. Nasya Karya Perdana</td><td class="py-2 px-3">' + nG.rP + '</td><td class="py-2 px-3">' + nG.mP + '</td><td class="py-2 px-3 text-emerald-300">' + nG.cP + '</td><td class="py-2 px-3">' + nG.avgR + '</td><td class="py-2 px-3">' + nG.avgS + '</td></tr>',
+            '<tr><td class="py-2 px-3 font-semibold text-white">PT. Tetramega Satria</td><td class="py-2 px-3">' + tG.rP + '</td><td class="py-2 px-3">' + tG.mP + '</td><td class="py-2 px-3 text-emerald-300">' + tG.cP + '</td><td class="py-2 px-3">' + tG.avgR + '</td><td class="py-2 px-3">' + tG.avgS + '</td></tr>'
           ]);
       } else if (cardNum === 14) {
         title = '14. Analisis Umur Keterlambatan (Aging)';
@@ -2191,7 +2186,7 @@
         const ovRows = rows.filter(r => r[5] === 1 && r[4] !== 'C').sort((a, b) => (b[14] || 0) - (a[14] || 0)).slice(0, 30);
         html = infoBox('Menampilkan hingga 30 temuan overdue terlama pada filter aktif. Item dengan umur <strong>&gt; 7 hari</strong> menjadi prioritas utama penagihan dan pemotongan denda kontrak.') +
           mkTable(['No', 'Umur', 'Tanggal', 'Uraian Temuan', 'Vendor', 'Status'],
-            ovRows.map((r, i) => '<tr><td class="py-2 px-3 text-slate-400">' + (i + 1) + '</td><td class="py-2 px-3 font-semibold text-rose-300">' + (r[14] || 0) + ' hari</td><td class="py-2 px-3">' + escHtml(r[16] || r[0]) + '</td><td class="py-2 px-3 text-white">' + escHtml(r[17] || r[15]) + '</td><td class="py-2 px-3">' + (r[3] === 'T' ? 'PT Tetramega' : 'PT Nasya') + '</td><td class="py-2 px-3">' + (r[4] === 'P' ? 'Onprogres' : 'Open') + '</td></tr>'));
+            ovRows.map((r, i) => '<tr><td class="py-2 px-3 text-slate-400">' + (i + 1) + '</td><td class="py-2 px-3 font-semibold text-rose-300">' + (r[14] || 0) + ' hari</td><td class="py-2 px-3">' + escHtml(r[16] || r[0]) + '</td><td class="py-2 px-3 text-white">' + escHtml(r[17] || r[15]) + '</td><td class="py-2 px-3">' + (r[3] === 'T' ? 'PT. Tetramega Satria' : 'CV. Nasya Karya Perdana') + '</td><td class="py-2 px-3">' + (r[4] === 'P' ? 'Onprogres' : 'Open') + '</td></tr>'));
       } else if (cardNum === 15) {
         title = '15. Skor Indeks Kinerja 360° Vendor';
         desc = 'Transparansi rumus bobot penilaian komposit bulanan untuk evaluasi kontrak vendor.';
@@ -2207,8 +2202,8 @@
         const nI = calc360('N'), tI = calc360('T');
         html = infoBox('<strong>Rumus Skor Komposit 360&deg;:</strong><br>20% Kecepatan Respon + 25% Mobilisasi Awal + 35% Closure Rate + 20% Kontrol Overdue.<br><em>Predikat: &ge;85 Sangat Baik, &ge;75 Baik, &ge;60 Cukup, &lt;60 Perlu Pembinaan.</em>') +
           mkTable(['Vendor', 'Respon (20%)', 'Mobilisasi (25%)', 'Closure Rate (35%)', 'Kontrol Overdue (20%)', 'Skor Akhir'], [
-            '<tr><td class="py-2 px-3 font-semibold text-white">PT Nasya</td><td class="py-2 px-3">' + nI.rP + '%</td><td class="py-2 px-3">' + nI.mP + '%</td><td class="py-2 px-3">' + nI.cP + '%</td><td class="py-2 px-3">' + nI.ovC.toFixed(1) + '%</td><td class="py-2 px-3 font-bold text-white">' + nI.idx + '</td></tr>',
-            '<tr><td class="py-2 px-3 font-semibold text-white">PT Tetramega</td><td class="py-2 px-3">' + tI.rP + '%</td><td class="py-2 px-3">' + tI.mP + '%</td><td class="py-2 px-3">' + tI.cP + '%</td><td class="py-2 px-3">' + tI.ovC.toFixed(1) + '%</td><td class="py-2 px-3 font-bold text-white">' + tI.idx + '</td></tr>'
+            '<tr><td class="py-2 px-3 font-semibold text-white">CV. Nasya Karya Perdana</td><td class="py-2 px-3">' + nI.rP + '%</td><td class="py-2 px-3">' + nI.mP + '%</td><td class="py-2 px-3">' + nI.cP + '%</td><td class="py-2 px-3">' + nI.ovC.toFixed(1) + '%</td><td class="py-2 px-3 font-bold text-white">' + nI.idx + '</td></tr>',
+            '<tr><td class="py-2 px-3 font-semibold text-white">PT. Tetramega Satria</td><td class="py-2 px-3">' + tI.rP + '%</td><td class="py-2 px-3">' + tI.mP + '%</td><td class="py-2 px-3">' + tI.cP + '%</td><td class="py-2 px-3">' + tI.ovC.toFixed(1) + '%</td><td class="py-2 px-3 font-bold text-white">' + tI.idx + '</td></tr>'
           ]);
       }
 
@@ -2469,7 +2464,7 @@
             '<div style="width:' + oP + '%" class="bg-rose-400 h-full"></div>' +
             '<div style="width:' + pP + '%" class="bg-amber-400 h-full"></div></div></div>';
         };
-        c5.innerHTML = mkBar('PT Nasya', 'Internasional', v.N, nAvgR) + mkBar('PT Tetramega', 'Domestik', v.T, tAvgR);
+        c5.innerHTML = mkBar('CV. Nasya Karya Perdana', 'Internasional', v.N, nAvgR) + mkBar('PT. Tetramega Satria', 'Domestik', v.T, tAvgR);
       }
 
       // 5. Chart #7: Top 5 Kerusakan Fisik Terbanyak
@@ -2565,7 +2560,7 @@
             '<div class="w-full bg-white/10 h-1.5 rounded-full overflow-hidden"><div style="width:' + mP + '%" class="' + (mP < 15 ? 'bg-rose-400' : 'bg-emerald-400') + ' h-full"></div></div></div>' +
             '<div class="flex justify-between text-[11px] text-slate-400 pt-0.5"><span>Rata-rata Selesai</span><span class="text-slate-200 font-semibold">' + avgS + ' Jam</span></div></div></div>';
         };
-        c11.innerHTML = mkSpeed('PT Nasya', 'Internasional', v.N, nAvgR, nAvgS) + mkSpeed('PT Tetramega', 'Domestik', v.T, tAvgR, tAvgS);
+        c11.innerHTML = mkSpeed('CV. Nasya Karya Perdana', 'Internasional', v.N, nAvgR, nAvgS) + mkSpeed('PT. Tetramega Satria', 'Domestik', v.T, tAvgR, tAvgS);
       }
 
       // 10. Chart #12: Kepatuhan 3 Tahap SLS (Funnel)
@@ -2620,7 +2615,7 @@
             '<div style="width:' + p3 + '%" class="bg-rose-500 h-full"></div></div></div>';
         };
         const totAg1 = v.N.ag1 + v.T.ag1, totAg2 = v.N.ag2 + v.T.ag2, totAg3 = v.N.ag3 + v.T.ag3;
-        c14.innerHTML = mkAg('PT Nasya', v.N) + mkAg('PT Tetramega', v.T) +
+        c14.innerHTML = mkAg('CV. Nasya Karya Perdana', v.N) + mkAg('PT. Tetramega Satria', v.T) +
           '<div class="grid grid-cols-3 gap-2 text-center pt-1">' +
           '<div class="p-2 rounded-lg glass-sub"><span class="text-[10px] text-amber-300 block">1 - 3 Hari</span><span class="text-xs font-bold text-white">' + totAg1.toLocaleString('id-ID') + '</span></div>' +
           '<div class="p-2 rounded-lg glass-sub"><span class="text-[10px] text-orange-300 block">4 - 7 Hari</span><span class="text-xs font-bold text-white">' + totAg2.toLocaleString('id-ID') + '</span></div>' +
@@ -2645,7 +2640,7 @@
             '<div class="flex justify-between"><span>Rasio Selesai:</span><strong class="text-slate-200">' + grade(cP) + '</strong></div>' +
             '<div class="flex justify-between"><span>Kontrol Overdue:</span><strong class="text-slate-200">' + grade(ovCtrl) + '</strong></div></div></div>';
         };
-        c15.innerHTML = mkScore('PT Nasya', 'Terminal Internasional', v.N) + mkScore('PT Tetramega', 'Terminal Domestik', v.T);
+        c15.innerHTML = mkScore('CV. Nasya Karya Perdana', 'Terminal Internasional', v.N) + mkScore('PT. Tetramega Satria', 'Terminal Domestik', v.T);
       }
       renderExtraAnalytics(rows);
       renderKebocoranTab(rows);
@@ -2789,7 +2784,7 @@
           const st = r[4];
           const ov = r[5];
           const umur = r[14] || 0;
-          const vName = r[3] === 'T' ? 'PT Tetramega' : 'PT Nasya';
+          const vName = r[3] === 'T' ? 'PT. Tetramega Satria' : 'CV. Nasya Karya Perdana';
           const uraian = escHtml(r[17] || r[15] || '-');
           const lok = escHtml(r[18] || locNames[r[2]] || '-');
           const tgl = escHtml(r[16] || r[0] || '-');
@@ -2884,7 +2879,7 @@
 
       tbody.innerHTML = lastTop25Overdue.map((r, idx) => {
         const umur = r[14] || 0;
-        const vName = r[3] === 'T' ? 'PT Tetramega' : 'PT Nasya';
+        const vName = r[3] === 'T' ? 'PT. Tetramega Satria' : 'CV. Nasya Karya Perdana';
         const uraian = escHtml(r[17] || r[15] || '-');
         const lok = escHtml(r[18] || locNames[r[2]] || '-');
         const tgl = escHtml(r[16] || r[0] || '-');
@@ -4559,6 +4554,42 @@
   </div> <!-- end Konten Utama Kanan -->
   </div>
   <div id="evaluasiPrintArea" class="hidden"></div>
+<script>
+(function(){
+  let lastSwipe = 0;
+  function goHome() {
+    const now = Date.now();
+    if (now - lastSwipe < 600) return;
+    lastSwipe = now;
+    const homeBtn = document.querySelector('aside nav button');
+    if (typeof switchTab === 'function') switchTab('tabOps', homeBtn);
+  }
+  window.addEventListener('wheel', function(e) {
+    const tabSurat = document.getElementById('tabSurat');
+    if (!tabSurat || tabSurat.classList.contains('hidden')) return;
+    if (Math.abs(e.deltaX) > 45 && Math.abs(e.deltaX) > Math.abs(e.deltaY)) {
+      goHome();
+    }
+  }, { passive: true });
+  let tx = 0, ty = 0, twoFingers = false;
+  window.addEventListener('touchstart', function(e) {
+    if (e.touches.length === 2) {
+      twoFingers = true;
+      tx = (e.touches[0].clientX + e.touches[1].clientX) / 2;
+      ty = (e.touches[0].clientY + e.touches[1].clientY) / 2;
+    } else { twoFingers = false; }
+  }, { passive: true });
+  window.addEventListener('touchend', function(e) {
+    if (!twoFingers || !e.changedTouches.length) return;
+    const tabSurat = document.getElementById('tabSurat');
+    if (!tabSurat || tabSurat.classList.contains('hidden')) return;
+    const dx = e.changedTouches[0].clientX - tx;
+    const dy = e.changedTouches[0].clientY - ty;
+    if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy)) goHome();
+    twoFingers = false;
+  }, { passive: true });
+})();
+</script>
 </body>
 
 </html>
