@@ -4737,7 +4737,7 @@
         const q = gqs.value.trim();
         const updBtn = document.querySelector('aside nav button[onclick*="tabUpdate"]');
         if (typeof switchTab === 'function') switchTab('tabUpdate', updBtn);
-        const updSearch = document.getElementById('updSearch');
+        const updSearch = document.getElementById('updateSearchInput');
         if (updSearch) updSearch.value = q;
         if (typeof renderUpdateList === 'function') renderUpdateList();
       }
