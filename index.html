@@ -3010,7 +3010,7 @@
             if (data && !data.error && Array.isArray(data.rows)) {
               liveRows = data.rows;
               if (data.monthsList) populateMonthOptions(data.monthsList);
-              if (syncText && data.lastSync) syncText.innerText = 'Live Synced (' + data.lastSync.slice(11, 16) + ')';
+              if (syncText && data.lastSync) syncText.innerText = 'Live Synced';
               if (btn) btn.innerHTML = '<span>Tersinkron</span>';
             } else {
               if (syncText) syncText.innerText = 'Error: ' + (data && data.error ? data.error : 'Format data tidak sesuai');
@@ -3093,7 +3093,7 @@
                 String(d.id || ''), d.penyebab_kebocoran || '', d.tindak_lanjut_kebocoran || ''
               ];
             });
-            if (syncText) syncText.innerText = 'Live Synced (' + liveRows.length + ')';
+            if (syncText) syncText.innerText = 'Live Synced';
             if (btn) btn.innerHTML = '<span>Tersinkron</span>';
             setTimeout(resetBtnHtml, 1500);
             applyFilters();
