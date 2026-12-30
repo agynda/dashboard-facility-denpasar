@@ -3597,9 +3597,9 @@
         setV('updAI', res.ai);
         setV('updAJ', res.aj);
         setV('updAL', res.al);
-        if (res.an) {
-          const up = String(res.an).toUpperCase();
-          document.getElementById('updAN').value = up === 'CLOSE' ? 'Close' : (up === 'ONPROGRES' ? 'Onprogres' : 'Open');
+        if (res.an && updActiveRow.status !== 'Close') {
+          const up = String(res.an).trim().toUpperCase();
+          document.getElementById('updAN').value = (up === 'CLOSE' || up === 'CLOSED') ? 'Close' : (up.includes('ONPROGRES') ? 'Onprogres' : 'Open');
         }
         setV('updAP', res.ap);
         setV('updAR', res.ar);
