@@ -2115,11 +2115,12 @@
         desc = 'Frekuensi temuan per jenis kerusakan fisik untuk acuan pengadaan material & sparepart.';
         const cnt = {};
         rows.forEach(r => {
-          const k = r[15] || 'Lainnya';
-          if (!cnt[k]) cnt[k] = { tot: 0, c: 0, ov: 0 };
+          const raw = String(r[15] || 'Lainnya').trim().replace(/\s+/g, ' ');
+          const k = raw.toLowerCase();
+          if (!cnt[k]) cnt[k] = { name: raw.charAt(0).toUpperCase() + raw.slice(1), tot: 0, c: 0, ov: 0 };
           cnt[k].tot++; if (r[4] === 'C') cnt[k].c++; if (r[5] === 1 && r[4] !== 'C') cnt[k].ov++;
         });
-        const top20 = Object.keys(cnt).map(k => ({ name: k, ...cnt[k] })).sort((a, b) => b.tot - a.tot).slice(0, 20);
+        const top20 = Object.keys(cnt).map(k => cnt[k]).sort((a, b) => b.tot - a.tot).slice(0, 20);
         html = infoBox('Menampilkan hingga 20 jenis kerusakan terbanyak beserta tingkat penyelesaiannya.') +
           mkTable(['No', 'Jenis Kerusakan', 'Total Kasus', 'Selesai', 'Overdue', 'Closure Rate'],
             top20.map((it, i) => '<tr><td class="py-2 px-3 text-slate-400">' + (i + 1) + '</td><td class="py-2 px-3 font-medium text-white">' + escHtml(it.name) + '</td><td class="py-2 px-3">' + it.tot + '</td><td class="py-2 px-3 text-emerald-300">' + it.c + '</td><td class="py-2 px-3 text-rose-300">' + it.ov + '</td><td class="py-2 px-3">' + fmtPct(it.c, it.tot) + '</td></tr>'));
