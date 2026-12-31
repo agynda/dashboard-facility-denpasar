@@ -429,10 +429,6 @@
               class="px-2.5 py-1 rounded-lg bg-teal-600 hover:bg-teal-700 text-white font-semibold text-[11px] transition-all cursor-pointer inline-flex items-center gap-1 whitespace-nowrap">
               <span>Cetak PDF</span>
             </button>
-            <div class="relative hidden md:inline-block">
-              <input id="globalQuickSearch" type="text" placeholder="Cari temuan / lokasi... (Ctrl+K)" class="glass-input text-[11px] rounded-lg pl-7 pr-2.5 py-1 w-48 focus:w-60 transition-all" />
-              <svg class="w-3.5 h-3.5 text-slate-400 absolute left-2 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-            </div>
             <button id="fullscreenBtn" onclick="toggleFullscreenMode()" title="Mode Presentasi (Fullscreen)" class="px-2 py-1 rounded-lg bg-white/5 hover:bg-white/10 text-slate-600 border border-white/10 text-[11px] font-semibold transition-all cursor-pointer inline-flex items-center">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path></svg>
             </button>
@@ -1603,6 +1599,10 @@
               <button id="toggleCloseBtn" onclick="toggleShowClosed()"
                 class="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/15 text-white border border-white/15 text-xs font-semibold cursor-pointer">
                 Tampilkan Status Close
+              </button>
+              <button type="button" onclick="cetakPdfUpdateList()"
+                class="px-3 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold cursor-pointer">
+                Cetak PDF
               </button>
             </div>
           </div>
@@ -4794,6 +4794,95 @@
       }
     });
   }
+})();
+</script>
+<script>
+(function(){
+  // 1. Tombol Hapus Evidence pada setiap input foto
+  const evIds = ['updQ', 'updW', 'updAB', 'updAG', 'updAO', 'inResponFoto'];
+  evIds.forEach(id => {
+    const inp = document.getElementById(id);
+    if (!inp) return;
+    const wrap = inp.closest('div');
+    if (!wrap) return;
+    const clearBtn = document.createElement('button');
+    clearBtn.type = 'button';
+    clearBtn.textContent = '✕ Hapus';
+    clearBtn.className = 'hidden mt-1.5 px-2 py-0.5 rounded bg-rose-500/15 hover:bg-rose-500/25 text-rose-500 text-[10px] font-bold cursor-pointer';
+    clearBtn.onclick = function(e) {
+      e.stopPropagation();
+      inp.value = '';
+      inp.dispatchEvent(new Event('change'));
+      clearBtn.classList.add('hidden');
+      if (id === 'inResponFoto') {
+        const lbl = document.getElementById('inResponFotoLabel');
+        if (lbl) lbl.textContent = 'Klik atau seret & lepas foto ke sini';
+      }
+    };
+    wrap.appendChild(clearBtn);
+    inp.addEventListener('change', function() {
+      if (inp.files && inp.files.length > 0) clearBtn.classList.remove('hidden');
+      else clearBtn.classList.add('hidden');
+    });
+  });
+
+  // 2. Cetak PDF A4 Portrait pada Update Tindak Lanjut
+  window.cetakPdfUpdateList = function() {
+    const tbody = document.getElementById('updateListBody');
+    if (!tbody) return;
+    const trs = Array.from(tbody.querySelectorAll('tr'));
+    if (!trs.length || trs[0].querySelector('td[colspan]')) {
+      if (typeof showToast === 'function') showToast('Tidak ada data untuk dicetak');
+      return;
+    }
+    const rowsHtml = trs.map((tr, idx) => {
+      const tds = tr.querySelectorAll('td');
+      if (tds.length < 6) return '';
+      const tgl = tds[0].innerText.trim();
+      const lg = tds[1].innerText.trim();
+      const imgEl = tds[2].querySelector('img');
+      const imgSrc = imgEl ? imgEl.src : '';
+      const uraian = tds[2].innerText.trim();
+      const lok = tds[3].innerText.trim();
+      const lokSp = tds[4].innerText.trim();
+      const st = tds[5].innerText.trim();
+      const stBg = st.toUpperCase() === 'OPEN' ? '#fee2e2;color:#b91c1c' : (st.toUpperCase() === 'CLOSE' ? '#dcfce7;color:#15803d' : '#fef3c7;color:#b45309');
+      return `<tr>
+        <td style="text-align:center;">${idx + 1}</td>
+        <td style="text-align:center;white-space:nowrap;">${tgl}</td>
+        <td style="text-align:center;font-weight:600;">${lg}</td>
+        <td><div style="font-weight:600;">${uraian}</div><div style="color:#475569;font-size:9px;margin-top:2px;">${lok} • ${lokSp}</div></td>
+        <td style="text-align:center;">${imgSrc ? `<img src="${imgSrc}" style="width:48px;height:48px;object-fit:cover;border-radius:4px;"/>` : '-'}</td>
+        <td style="text-align:center;"><span style="padding:2px 6px;border-radius:4px;font-weight:700;font-size:9px;background:${stBg};">${st}</span></td>
+      </tr>`;
+    }).join('');
+
+    const w = window.open('', '_blank');
+    if (!w) return;
+    w.document.write(`<!DOCTYPE html><html><head><title>Laporan Pekerjaan Belum Close</title>
+      <style>
+        @page { size: A4 portrait; margin: 10mm; }
+        body { font-family: 'Plus Jakarta Sans', Arial, sans-serif; color: #0f172a; font-size: 10px; margin: 0; }
+        .hdr { border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: flex-end; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { border: 1px solid #cbd5e1; padding: 5px 6px; vertical-align: middle; }
+        th { background: #f1f5f9; font-weight: 700; text-align: center; font-size: 9.5px; }
+      </style></head><body>
+      <div class="hdr">
+        <div>
+          <div style="font-size:9px;font-weight:700;color:#475569;text-transform:uppercase;">Bandara Internasional I Gusti Ngurah Rai • inJourney AIRPORTS</div>
+          <div style="font-size:14px;font-weight:800;margin-top:2px;">Laporan Rekapitulasi Pekerjaan Tindak Lanjut</div>
+        </div>
+        <div style="text-align:right;font-size:9px;color:#64748b;">Total: ${trs.length} Temuan</div>
+      </div>
+      <table>
+        <thead><tr><th style="width:28px;">No</th><th style="width:68px;">Tanggal</th><th style="width:62px;">Lingkup</th><th>Uraian Temuan &amp; Lokasi</th><th style="width:58px;">Foto</th><th style="width:68px;">Status</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+      <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 400); };<\/script>
+    </body></html>`);
+    w.document.close();
+  };
 })();
 </script>
 </body>
