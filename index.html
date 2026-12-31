@@ -3993,7 +3993,7 @@
         penyebabKebocoran: (document.getElementById('inPenyebabKebocoran')?.value || '').trim(),
         tindakLanjutKebocoran: (document.getElementById('inTindakLanjutKebocoran')?.value || '').trim(),
         responWaktu: (document.getElementById('inResponWaktu')?.value || '').trim(),
-        responFoto: (document.getElementById('inResponFoto')?.files?.[0]) ? await fileToBase64Obj(document.getElementById('inResponFoto').files[0]) : null,
+        responFoto: (document.getElementById('inResponFoto')?.files?.[0]) ? await readFileBase64(document.getElementById('inResponFoto').files[0]) : null,
       };
 
       if (typeof google !== 'undefined' && google.script && google.script.run) {
