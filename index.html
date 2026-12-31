@@ -3566,8 +3566,9 @@
           const uraian = escHtml(r[17] || r[15] || '-');
           const lokUtama = escHtml(updLocMap[r[2]] || '-');
           const lokSpesifik = escHtml(r[18] || '-');
-          const pid = r[19] ? encodeURIComponent(r[19]) : '';
-          const thumb = pid ? `<a href="https://drive.google.com/open?id=${pid}" target="_blank" rel="noopener" title="Klik untuk memperbesar foto" class="shrink-0 block w-14 h-14 rounded-lg overflow-hidden border border-white/15 bg-white/5 hover:border-teal-400"><img src="https://lh3.googleusercontent.com/d/${pid}=s160" alt="Foto temuan" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-cover"></a>` : `<div class="shrink-0 w-14 h-14 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-[9px] text-slate-500 text-center leading-tight">No<br>Foto</div>`;
+          const pidFirst = r[19] ? String(r[19]).split(',')[0].trim() : '';
+          const pid = pidFirst ? encodeURIComponent(pidFirst) : '';
+          const thumb = pid ? `<a href="https://drive.google.com/open?id=${pid}" target="_blank" rel="noopener" title="Klik untuk memperbesar foto" class="shrink-0 block w-14 h-14 rounded-lg overflow-hidden border border-white/15 bg-white/5 hover:border-teal-400"><img data-photos="${escHtml(r[19] || '')}" src="https://lh3.googleusercontent.com/d/${pid}=s160" alt="Foto temuan" loading="lazy" onerror="this.style.display='none'" class="w-full h-full object-cover"></a>` : `<div class="shrink-0 w-14 h-14 rounded-lg border border-white/10 bg-white/5 flex items-center justify-center text-[9px] text-slate-500 text-center leading-tight">No<br>Foto</div>`;
           const stLabel = r[4] === 'C' ? 'Close' : (r[4] === 'P' ? 'Onprogres' : 'Open');
           const stCls = r[4] === 'C' ? 'bg-emerald-500/15 text-emerald-400' : (r[4] === 'P' ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400');
           const payload = encodeURIComponent(JSON.stringify({
@@ -4841,7 +4842,11 @@
       const tgl = tds[0].innerText.trim();
       const lg = tds[1].innerText.trim();
       const imgEl = tds[2].querySelector('img');
-      const imgSrc = imgEl ? imgEl.src : '';
+      const rawPhotos = imgEl && imgEl.dataset && imgEl.dataset.photos ? imgEl.dataset.photos : '';
+      const photoIds = rawPhotos ? rawPhotos.split(',').map(s => s.trim()).filter(Boolean) : [];
+      const photosHtml = photoIds.length
+        ? `<div style="display:flex;flex-wrap:wrap;gap:3px;justify-content:center;">` + photoIds.map(id => `<img src="https://lh3.googleusercontent.com/d/${encodeURIComponent(id)}=s160" style="width:42px;height:42px;object-fit:cover;border-radius:4px;"/>`).join('') + `</div>`
+        : (imgEl ? `<img src="${imgEl.src}" style="width:42px;height:42px;object-fit:cover;border-radius:4px;"/>` : '-');
       const uraian = tds[2].innerText.trim();
       const lok = tds[3].innerText.trim();
       const lokSp = tds[4].innerText.trim();
@@ -4852,7 +4857,7 @@
         <td style="text-align:center;white-space:nowrap;">${tgl}</td>
         <td style="text-align:center;font-weight:600;">${lg}</td>
         <td><div style="font-weight:600;">${uraian}</div><div style="color:#475569;font-size:9px;margin-top:2px;">${lok} • ${lokSp}</div></td>
-        <td style="text-align:center;">${imgSrc ? `<img src="${imgSrc}" style="width:48px;height:48px;object-fit:cover;border-radius:4px;"/>` : '-'}</td>
+        <td style="text-align:center;">${photosHtml}</td>
         <td style="text-align:center;"><span style="padding:2px 6px;border-radius:4px;font-weight:700;font-size:9px;background:${stBg};">${st}</span></td>
       </tr>`;
     }).join('');
