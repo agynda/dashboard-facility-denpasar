@@ -2486,7 +2486,7 @@
           if (!merged7[lk]) merged7[lk] = { name: raw.charAt(0).toUpperCase() + raw.slice(1), cnt: 0 };
           merged7[lk].cnt += itemCounts[k];
         });
-        const top5 = Object.keys(merged7).map(k => merged7[k]).sort((a, b) => b.cnt - a.cnt);
+        const top5 = Object.keys(merged7).map(k => merged7[k]).filter(it => it.cnt >= 9).sort((a, b) => b.cnt - a.cnt);
         if (top5.length === 0) {
           c7.innerHTML = '<div class="text-slate-400 text-xs py-6 text-center">Tidak ada data kerusakan pada filter ini.</div>';
         } else {
