@@ -3117,7 +3117,7 @@
                 m.umur || 0,
                 d.uraian || '-', tgl, d.uraian || '-', d.lokasi_spesifik || d.lokasi || '-',
                 d.foto_before || '', d.foto_progres || '', d.foto_after || '',
-                String(d.id || ''), d.penyebab_kebocoran || '', d.tindak_lanjut_kebocoran || ''
+                String(d.id || ''), d.penyebab_kebocoran || '', d.tindak_lanjut_kebocoran || '', d.id_temuan || ''
               ];
             });
             if (syncText) syncText.innerText = 'Live Synced';
@@ -3524,6 +3524,7 @@
           const stLabel = r[4] === 'C' ? 'Close' : (r[4] === 'P' ? 'Onprogres' : 'Open');
           const stCls = r[4] === 'C' ? 'bg-emerald-500/15 text-emerald-400' : (r[4] === 'P' ? 'bg-amber-500/15 text-amber-400' : 'bg-rose-500/15 text-rose-400');
           const payload = encodeURIComponent(JSON.stringify({
+            idTemuan: r[25] || '',
             uraian: r[17] || r[15] || '-',
             lokasi: r[18] || lokUtama || '-',
             lingkup: r[6],
@@ -3626,7 +3627,7 @@
       if (typeof google !== 'undefined' && google.script && google.script.run) {
         google.script.run
           .withSuccessHandler(applyDetailRes)
-          .getTindakLanjutDetail(targetSheet, updActiveRow.uraian, updActiveRow.lokasi, updActiveRow.tanggal || '');
+          .getTindakLanjutDetail(targetSheet, updActiveRow.uraian, updActiveRow.lokasi, updActiveRow.idTemuan || '');
       } else {
         fetch(GAS_URL, {
           method: 'POST',
@@ -3635,7 +3636,7 @@
             targetSheet: targetSheet,
             uraian: updActiveRow.uraian,
             lokasi: updActiveRow.lokasi,
-            tanggal: updActiveRow.tanggal || ''
+            idTemuan: updActiveRow.idTemuan || ''
           })
         })
           .then(r => r.json())
@@ -3743,6 +3744,7 @@
         noUrut: updActiveRow.noUrut,
         lokasi: updActiveRow.lokasi,
         targetSheet: updActiveRow.targetSheet,
+        idTemuan: updActiveRow.idTemuan || '',
         p: document.getElementById('updP').value,
         r: document.getElementById('updR').value,
         s: document.getElementById('updS').value,
