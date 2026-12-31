@@ -1950,7 +1950,14 @@
                 </div>
                 <div>
                   <label class="block text-[11px] font-semibold text-slate-300 mb-1">Evidence Respon (Foto)</label>
-                  <input id="inResponFoto" type="file" accept="image/*" class="glass-input w-full rounded-xl px-3 py-1.5 text-xs">
+                  <div onclick="document.getElementById('inResponFoto').click()"
+                    ondragover="event.preventDefault(); this.classList.add('border-teal-500','bg-teal-50/40');"
+                    ondragleave="this.classList.remove('border-teal-500','bg-teal-50/40');"
+                    ondrop="event.preventDefault(); this.classList.remove('border-teal-500','bg-teal-50/40'); if(event.dataTransfer.files.length){ const inp=document.getElementById('inResponFoto'); inp.files=event.dataTransfer.files; document.getElementById('inResponFotoLabel').textContent=inp.files[0].name; }"
+                    class="border-2 border-dashed border-slate-300 rounded-xl px-3 py-2 text-center cursor-pointer transition-colors hover:border-teal-500">
+                    <p id="inResponFotoLabel" class="text-[11px] font-semibold text-slate-500 truncate">Klik atau seret &amp; lepas foto ke sini</p>
+                    <input id="inResponFoto" type="file" accept="image/*" onchange="document.getElementById('inResponFotoLabel').textContent = this.files[0] ? this.files[0].name : 'Klik atau seret &amp; lepas foto ke sini';" class="hidden">
+                  </div>
                 </div>
               </div>
             </div>
